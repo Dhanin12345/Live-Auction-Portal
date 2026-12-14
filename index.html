@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiveAuction | Online Bidding Portal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="logo" data-page="dashboard">
+          <span class="logo-dot" aria-hidden="true"></span>
+          <span>LiveAuction</span>
+        </a>
+        <button id="sidebarClose" class="icon-btn sidebar-close" aria-label="Close sidebar">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <nav class="navigation" id="sidebarNav">
+        <a href="#dashboard" class="nav-link active" data-page="dashboard">
+          <i class="fas fa-chart-pie"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#live-auction" class="nav-link" data-page="live-auction">
+          <i class="fas fa-gavel"></i>
+          <span>Live Auction</span>
+        </a>
+        <a href="#schedule" class="nav-link" data-page="schedule">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Schedule</span>
+        </a>
+        <a href="#register-bidder" class="nav-link" data-page="register-bidder">
+          <i class="fas fa-user-plus"></i>
+          <span>Register Bidder</span>
+        </a>
+        <a href="#my-bids" class="nav-link" data-page="my-bids">
+          <i class="fas fa-wallet"></i>
+          <span>My Bids</span>
+        </a>
+        <a href="#chat" class="nav-link" data-page="chat">
+          <i class="fas fa-comments"></i>
+          <span>Live Chat</span>
+        </a>
+        <a href="#notifications" class="nav-link" data-page="notifications">
+          <i class="fas fa-bell"></i>
+          <span>Notifications</span>
+          <span class="nav-badge" id="navNotificationBadge" hidden>0</span>
+        </a>
+        <a href="#admin" class="nav-link" data-page="admin">
+          <i class="fas fa-user-shield"></i>
+          <span>Admin Panel</span>
+        </a>
+        <a href="#reports" class="nav-link" data-page="reports">
+          <i class="fas fa-chart-bar"></i>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-brand-tag">Data Alcott Systems</div>
+        <p>LiveAuction Portal</p>
+        <small>Internship Task WD-AUC-004</small>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="sidebar">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="topbarTitle">Live Auction Portal</h2>
+            <p id="topbarSubtitle">Real-Time Bidding &amp; Auction Management</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="simBotToggle" class="btn-outline btn-sm" type="button" title="Toggle simulated live competitor bids">
+            <i class="fas fa-robot"></i>
+            <span id="simBotLabel">Auto-Bidders: ON</span>
+          </button>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+            <i class="fas fa-moon" id="themeIcon"></i>
+          </button>
+          <button id="topbarBellBtn" class="icon-btn bell-btn" type="button" aria-label="View notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notification-count" id="notificationCount">0</span>
+          </button>
+          <button id="profileChip" class="profile-chip" type="button" title="Go to bidder account">
+            <span class="profile-avatar" id="profileAvatar">G</span>
+            <span class="profile-info">
+              <span class="profile-name" id="profileName">Guest User</span>
+              <span class="profile-role" id="profileRole">Click to Sign In</span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD -->
+      <section id="dashboard" class="page active" aria-labelledby="dashboard-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="dashboard-heading">Dashboard</h1>
+            <p>Monitor live auction performance, active rooms, and real-time bidding momentum.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="live-badge"><span class="pulse-dot"></span> LIVE ACTIVITY</span>
+            <button type="button" class="btn-primary" data-goto="live-auction">
+              <i class="fas fa-gavel"></i> Enter Auction Room
+            </button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-gavel"></i></div>
+            <div>
+              <h3>Active Auctions</h3>
+              <h2 id="activeCount">0</h2>
+              <span class="stat-meta" id="upcomingCountMeta">0 upcoming</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-hand-paper"></i></div>
+            <div>
+              <h3>Total Bids</h3>
+              <h2 id="totalBids">0</h2>
+              <span class="stat-meta" id="totalVolumeMeta">₹0 volume</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div>
+              <h3>Participants</h3>
+              <h2 id="participants">0</h2>
+              <span class="stat-meta" id="registeredCountMeta">0 registered</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div>
+              <h3>Completed Auctions</h3>
+              <h2 id="completedCount">0</h2>
+              <span class="stat-meta" id="winnersCountMeta">0 winners declared</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-split">
+          <div>
+            <div class="section-header">
+              <h2 class="section-title">Featured Live Auctions</h2>
+              <a href="#live-auction" class="text-link" data-goto="live-auction">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="auction-grid" id="dashboardAuctions"></div>
+          </div>
+
+          <aside class="activity-panel card">
+            <div class="section-header">
+              <h2 class="section-title">Live Activity Feed</h2>
+              <span class="badge badge-live">Real-Time</span>
+            </div>
+            <div id="dashboardActivityFeed" class="activity-feed"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. LIVE AUCTION -->
+      <section id="live-auction" class="page" aria-labelledby="live-auction-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="live-auction-heading">Live Auction Room</h1>
+            <p>Place instant bids, track countdown timers, and inspect live bid history.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="live-badge"><span class="pulse-dot"></span> BIDDING OPEN</span>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="search" id="auctionSearch" placeholder="Search auctions by title or description..." aria-label="Search live auctions">
+          </div>
+          <div class="filter-group">
+            <select id="auctionCategoryFilter" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="Watches">Watches</option>
+              <option value="Art">Art</option>
+              <option value="Cameras">Cameras</option>
+              <option value="Automobiles">Automobiles</option>
+              <option value="Jewelry">Jewelry</option>
+              <option value="Antiques">Antiques</option>
+            </select>
+            <select id="auctionStatusFilter" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="ended">Ended</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="auctionContainer" class="auction-grid"></div>
+      </section>
+
+      <!-- 3. SCHEDULE -->
+      <section id="schedule" class="page" aria-labelledby="schedule-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="schedule-heading">Auction Schedule</h1>
+            <p>Browse upcoming, live, and completed auction events.</p>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <div class="pill-tabs" id="scheduleFilterTabs" role="tablist" aria-label="Schedule status filter">
+            <button type="button" class="pill-tab active" data-status="all">All Events</button>
+            <button type="button" class="pill-tab" data-status="active">Live Now</button>
+            <button type="button" class="pill-tab" data-status="upcoming">Upcoming</button>
+            <button type="button" class="pill-tab" data-status="ended">Completed</button>
+          </div>
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="search" id="scheduleSearch" placeholder="Filter schedule..." aria-label="Filter schedule events">
+          </div>
+        </div>
+
+        <div id="scheduleContainer" class="schedule-grid"></div>
+      </section>
+
+      <!-- 4. BIDDER REGISTRATION & LOGIN -->
+      <section id="register-bidder" class="page" aria-labelledby="register-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="register-heading">Bidder Registration &amp; Account</h1>
+            <p>Create a verified bidder profile or switch between registered bidder accounts.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="card form-panel">
+            <h2><i class="fas fa-user-plus"></i> Register New Bidder</h2>
+            <p class="form-subtitle">Register once to place bids, receive outbid alerts, and join live chat.</p>
+
+            <form id="registrationForm" novalidate>
+              <div class="form-group">
+                <label for="bidderName">Full Name <span class="required">*</span></label>
+                <input type="text" id="bidderName" placeholder="e.g. Aarav Sharma" minlength="2" maxlength="60" required>
+                <small class="field-error" id="errorBidderName"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="bidderEmail">Email Address <span class="required">*</span></label>
+                <input type="email" id="bidderEmail" placeholder="e.g. aarav@example.com" required>
+                <small class="field-error" id="errorBidderEmail"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="bidderPhone">Phone Number (10 digits) <span class="required">*</span></label>
+                <input type="tel" id="bidderPhone" placeholder="e.g. 9876543210" pattern="[0-9]{10}" maxlength="10" required>
+                <small class="field-error" id="errorBidderPhone"></small>
+              </div>
+
+              <div class="form-group">
+                <label for="bidderCity">City / Location</label>
+                <input type="text" id="bidderCity" placeholder="e.g. Bengaluru" maxlength="50">
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                  <i class="fas fa-check-circle"></i> Register &amp; Sign In
+                </button>
+              </div>
+            </form>
+            <div id="registrationMessage" class="inline-alert" aria-live="polite"></div>
+          </div>
+
+          <div class="stack-col">
+            <div class="card" id="activeProfileCard"></div>
+
+            <div class="card">
+              <div class="section-header">
+                <h3><i class="fas fa-sign-in-alt"></i> Quick Switch / Simulated Login</h3>
+              </div>
+              <p class="form-subtitle">Select an existing bidder account or sign in by email to test competing bids.</p>
+              <form id="loginForm" class="inline-form" novalidate>
+                <input type="email" id="loginEmail" placeholder="Enter registered email..." required>
+                <button type="submit" class="btn-outline">Sign In</button>
+              </form>
+              <div id="registeredBiddersList" class="bidder-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MY BIDS -->
+      <section id="my-bids" class="page" aria-labelledby="my-bids-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="my-bids-heading">My Bids</h1>
+            <p>Track your active positions, outbid alerts, and won auctions.</p>
+          </div>
+        </div>
+
+        <div class="stats-grid stats-grid-compact" id="myBidsStats"></div>
+
+        <div class="toolbar card">
+          <div class="pill-tabs" id="myBidsFilterTabs">
+            <button type="button" class="pill-tab active" data-bid-status="all">All Bids</button>
+            <button type="button" class="pill-tab" data-bid-status="winning">Winning</button>
+            <button type="button" class="pill-tab" data-bid-status="outbid">Outbid</button>
+            <button type="button" class="pill-tab" data-bid-status="won">Won</button>
+            <button type="button" class="pill-tab" data-bid-status="lost">Lost</button>
+          </div>
+        </div>
+
+        <div class="table-container card">
+          <table>
+            <thead>
+              <tr>
+                <th>Auction Item</th>
+                <th>My Bid</th>
+                <th>Current Highest</th>
+                <th>Timestamp</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="myBidsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. LIVE CHAT -->
+      <section id="chat" class="page" aria-labelledby="chat-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="chat-heading">Live Auction Chat</h1>
+            <p>Discuss lots, ask auctioneers questions, and follow bidder reactions in real time.</p>
+          </div>
+        </div>
+
+        <div class="chat-layout">
+          <div class="chat-box card">
+            <div class="chat-header">
+              <div class="chat-room-select-wrap">
+                <label for="chatRoomSelect">Room:</label>
+                <select id="chatRoomSelect">
+                  <option value="general">General Auction Lounge</option>
+                </select>
+              </div>
+              <span class="badge badge-live"><span class="pulse-dot"></span> Online</span>
+            </div>
+
+            <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+
+            <div class="quick-chat-chips">
+              <button type="button" class="chip-btn" data-chat-quick="Good luck everyone!">Good luck everyone!</button>
+              <button type="button" class="chip-btn" data-chat-quick="Going once, going twice!">Going once, going twice!</button>
+              <button type="button" class="chip-btn" data-chat-quick="Great condition on this piece.">Great condition!</button>
+              <button type="button" class="chip-btn" data-chat-quick="Raising my bid now!">Raising my bid!</button>
+            </div>
+
+            <form id="chatForm" class="chat-input">
+              <input type="text" id="chatInput" placeholder="Type your message to the auction room..." maxlength="300" required>
+              <button type="submit" class="btn-primary" aria-label="Send message">
+                <i class="fas fa-paper-plane"></i> Send
+              </button>
+            </form>
+          </div>
+
+          <aside class="card chat-sidebar">
+            <h3><i class="fas fa-users"></i> Active Room Participants</h3>
+            <p class="form-subtitle">Simulated bidders currently watching the floor.</p>
+            <ul id="chatParticipantsList" class="participants-list"></ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 7. NOTIFICATIONS -->
+      <section id="notifications" class="page" aria-labelledby="notifications-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="notifications-heading">Notifications</h1>
+            <p>Stay updated on outbid alerts, winning confirmations, and auction endings.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" id="markAllReadBtn" class="btn-outline">
+              <i class="fas fa-check-double"></i> Mark All Read
+            </button>
+            <button type="button" id="clearNotificationsBtn" class="btn-outline">
+              <i class="fas fa-trash-alt"></i> Clear All
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar card">
+          <div class="pill-tabs" id="notificationFilterTabs">
+            <button type="button" class="pill-tab active" data-notif-filter="all">All</button>
+            <button type="button" class="pill-tab" data-notif-filter="unread">Unread</button>
+            <button type="button" class="pill-tab" data-notif-filter="outbid">Outbid</button>
+            <button type="button" class="pill-tab" data-notif-filter="winning">Winning</button>
+            <button type="button" class="pill-tab" data-notif-filter="system">System</button>
+          </div>
+        </div>
+
+        <div id="notificationContainer" class="notification-list"></div>
+      </section>
+
+      <!-- 8. ADMIN PANEL -->
+      <section id="admin" class="page" aria-labelledby="admin-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="admin-heading">Admin Panel</h1>
+            <p>Create auctions, start or stop bidding, extend countdowns, and announce winners.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" id="resetDemoBtn" class="btn-outline">
+              <i class="fas fa-undo"></i> Reset Demo Data
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-layout">
+          <div class="card">
+            <h2><i class="fas fa-plus-circle"></i> Create New Auction</h2>
+            <form id="createAuctionForm" class="admin-form" novalidate>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="newAuctionTitle">Auction Title <span class="required">*</span></label>
+                  <input type="text" id="newAuctionTitle" placeholder="e.g. Royal Heritage Chronograph" required maxlength="80">
+                </div>
+                <div class="form-group">
+                  <label for="newAuctionCategory">Category <span class="required">*</span></label>
+                  <select id="newAuctionCategory">
+                    <option value="Watches">Watches</option>
+                    <option value="Art">Art</option>
+                    <option value="Cameras">Cameras</option>
+                    <option value="Automobiles">Automobiles</option>
+                    <option value="Jewelry">Jewelry</option>
+                    <option value="Antiques">Antiques</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="newAuctionDesc">Description <span class="required">*</span></label>
+                <textarea id="newAuctionDesc" rows="2" placeholder="Describe item provenance, condition, and highlights..." required maxlength="240"></textarea>
+              </div>
+
+              <div class="form-row three-col">
+                <div class="form-group">
+                  <label for="newAuctionPrice">Starting Price (₹) <span class="required">*</span></label>
+                  <input type="number" id="newAuctionPrice" min="100" step="100" value="10000" required>
+                </div>
+                <div class="form-group">
+                  <label for="newAuctionDuration">Duration (Minutes) <span class="required">*</span></label>
+                  <input type="number" id="newAuctionDuration" min="1" max="1440" value="15" required>
+                </div>
+                <div class="form-group">
+                  <label for="newAuctionStatus">Initial Status</label>
+                  <select id="newAuctionStatus">
+                    <option value="active">Active (Live Now)</option>
+                    <option value="upcoming">Upcoming (Scheduled)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="newAuctionImage">Artwork Preset</label>
+                <select id="newAuctionImage">
+                  <option value="assets/images/luxury-watch.svg">Luxury Watch</option>
+                  <option value="assets/images/original-artwork.svg">Original Artwork</option>
+                  <option value="assets/images/vintage-camera.svg">Vintage Camera</option>
+                  <option value="assets/images/classic-car.svg">Classic Sports Car</option>
+                  <option value="assets/images/diamond-ring.svg">Diamond Jewelry</option>
+                  <option value="assets/images/antique-vase.svg">Antique Ceramic Vase</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn-primary">
+                <i class="fas fa-plus"></i> Launch Auction
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <h2><i class="fas fa-sliders-h"></i> Manage Auctions</h2>
+              <span class="stat-meta" id="adminAuctionCount">0 auctions</span>
+            </div>
+            <div id="adminContainer" class="table-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. REPORTS & ANALYTICS -->
+      <section id="reports" class="page" aria-labelledby="reports-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="reports-heading">Reports &amp; Analytics</h1>
+            <p>Inspect revenue metrics, auction performance, and export CSV datasets.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" id="exportCsvBtn" class="btn-primary">
+              <i class="fas fa-download"></i> Export CSV Report
+            </button>
+          </div>
+        </div>
+
+        <div id="reportContainer" class="stats-grid"></div>
+
+        <div class="two-col-grid reports-grid">
+          <div class="card">
+            <div class="section-header">
+              <h2><i class="fas fa-chart-column"></i> Auction Valuation Overview</h2>
+              <span class="stat-meta">Current / Final Price (₹)</span>
+            </div>
+            <div id="reportsChart" class="bar-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <h2><i class="fas fa-layer-group"></i> Category Breakdown</h2>
+            </div>
+            <div id="categoryBreakdown" class="category-breakdown"></div>
+          </div>
+        </div>
+
+        <div class="card table-container">
+          <div class="section-header">
+            <h2>Detailed Auction Performance Report</h2>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Start Price</th>
+                <th>Current / Final</th>
+                <th>Bids</th>
+                <th>Leading / Winner</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        <p>&copy; 2026 LiveAuction | Data Alcott Systems &mdash; Internship Project WD-AUC-004</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- NATIVE MODAL DIALOG -->
+  <dialog id="appModal" class="app-modal" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <h2 id="modalTitle">Auction Details</h2>
+      <button type="button" id="modalCloseBtn" class="icon-btn" aria-label="Close dialog">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </dialog>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
