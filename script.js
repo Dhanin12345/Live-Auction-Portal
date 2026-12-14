@@ -8,6 +8,7 @@
     CURRENT_USER: "liveAuction_currentUser_v3",
     NOTIFICATIONS: "liveAuction_notifications_v3",
     CHAT: "liveAuction_chat_v3",
+    AI_CHAT: "liveAuction_aiChat_v3",
     THEME: "liveAuction_darkMode_v3",
     AUTOBID: "liveAuction_autoBid_v3"
   };
@@ -385,6 +386,26 @@
     ];
   }
 
+  function createSeedAiChat() {
+    return [
+      {
+        id: 1,
+        role: "assistant",
+        text: "Hi! I'm the LiveAuction AI Assistant. Ask me about live lots, countdown timers, bidding recommendations, your winning/outbid status, or revenue reports.",
+        bullets: [
+          "Try: \"What auctions are live right now?\"",
+          "Try: \"Which auction is ending soonest?\"",
+          "Try: \"Bid 42000 on watch\""
+        ],
+        actions: [
+          { type: "goto", label: "View Live Room", target: "live-auction" },
+          { type: "goto", label: "Register / Sign In", target: "register-bidder" }
+        ],
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      }
+    ];
+  }
+
   // Safe Storage Helpers
   function loadJSON(key, fallbackFactory) {
     try {
@@ -413,8 +434,10 @@
     currentUser: loadJSON(STORAGE_KEYS.CURRENT_USER, () => null),
     notifications: loadJSON(STORAGE_KEYS.NOTIFICATIONS, createSeedNotifications),
     chatMessages: loadJSON(STORAGE_KEYS.CHAT, createSeedChat),
+    aiMessages: loadJSON(STORAGE_KEYS.AI_CHAT, createSeedAiChat),
     darkMode: loadJSON(STORAGE_KEYS.THEME, () => false),
     autoBiddersEnabled: loadJSON(STORAGE_KEYS.AUTOBID, () => true),
+    aiTyping: false,
     activePage: "dashboard",
     filters: {
       auctionSearch: "",
@@ -435,6 +458,7 @@
     saveJSON(STORAGE_KEYS.CURRENT_USER, state.currentUser);
     saveJSON(STORAGE_KEYS.NOTIFICATIONS, state.notifications);
     saveJSON(STORAGE_KEYS.CHAT, state.chatMessages);
+    saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
   }
 
   // Formatting & Sanitization Helpers
@@ -2312,7 +2336,7 @@
         image: resolveSafeImage(chosenImage)
       };
 
-      state.auctions.unshift(newAuction);
+    state.auctions.unshift(newAuction);
       pendingCreateImageDataUrl = "";
       addNotification("system", `New auction lot created: "${title}" (${status}).`);
       persistAll();
@@ -2323,6 +2347,53 @@
       showToast(`Launched "${title}"`, "success");
     });
 
+    // AI Chat Assistant Controls
+    document.getElementById("aiFabBtn")?.addEventListener("click", toggleAiChat);
+    document.getElementById("openAiFromChatBtn")?.addEventListener("click", openAiChat);
+    document.getElementById("aiCloseBtn")?.addEventListener("click", closeAiChat);
+    document.getElementById("aiClearBtn")?.addEventListener("click", () => {
+      state.aiMessages = createSeedAiChat();
+      saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
+      renderAiChat();
+      showToast("AI conversation cleared.", "info");
+    });
+
+    document.getElementById("aiPromptChips")?.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-ai-prompt]");
+      if (chip) {
+        submitAiMessage(chip.dataset.aiPrompt);
+      }
+    });
+
+    document.getElementById("aiChatForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("aiChatInput");
+      const text = input?.value.trim();
+      if (!text) return;
+      input.value = "";
+      submitAiMessage(text);
+    });
+
+    document.getElementById("aiChatMessages")?.addEventListener("click", (e) => {
+      const confirmBidBtn = e.target.closest("[data-ai-confirm-bid]");
+      if (confirmBidBtn) {
+        const auctionId = Number(confirmBidBtn.dataset.aiConfirmBid);
+        const amount = Number(confirmBidBtn.dataset.amount);
+        placeBid(auctionId, amount);
+        return;
+      }
+      if (e.target.closest("[data-ai-export]")) {
+        exportCSV();
+        return;
+      }
+      if (e.target.closest("[data-ai-theme]")) {
+        state.darkMode = !state.darkMode;
+        saveJSON(STORAGE_KEYS.THEME, state.darkMode);
+        applyTheme();
+        showToast(`Switched to ${state.darkMode ? "Dark" : "Light"} mode.`, "info");
+      }
+    });
+
     // Admin Reset Demo Data
     document.getElementById("resetDemoBtn")?.addEventListener("click", () => {
       state.auctions = createSeedAuctions();
@@ -2330,8 +2401,10 @@
       state.bidders = createSeedBidders();
       state.notifications = createSeedNotifications();
       state.chatMessages = createSeedChat();
+      state.aiMessages = createSeedAiChat();
       persistAll();
       renderAll();
+      renderAiChat();
       showToast("Demo auction data restored.", "info");
     });
 
@@ -2349,14 +2422,354 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         closeMobileSidebar();
+        closeAiChat();
       }
     });
+  }
+
+  // AI Auction Assistant Engine
+  function openAiChat() {
+    const panel = document.getElementById("aiChatPanel");
+    const fab = document.getElementById("aiFabBtn");
+    if (!panel) return;
+    panel.hidden = false;
+    fab?.setAttribute("aria-expanded", "true");
+    renderAiChat();
+    document.getElementById("aiChatInput")?.focus();
+  }
+
+  function closeAiChat() {
+    const panel = document.getElementById("aiChatPanel");
+    const fab = document.getElementById("aiFabBtn");
+    if (!panel) return;
+    panel.hidden = true;
+    fab?.setAttribute("aria-expanded", "false");
+  }
+
+  function toggleAiChat() {
+    const panel = document.getElementById("aiChatPanel");
+    if (!panel) return;
+    if (panel.hidden) {
+      openAiChat();
+    } else {
+      closeAiChat();
+    }
+  }
+
+  function findLotFromText(text) {
+    const q = text.toLowerCase();
+    const idMatch = q.match(/#?(\d{3})/);
+    if (idMatch) {
+      const byId = state.auctions.find((a) => a.id === Number(idMatch[1]));
+      if (byId) return byId;
+    }
+    const keywords = [
+      ["watch", 101],
+      ["chronograph", 101],
+      ["canvas", 102],
+      ["art", 102],
+      ["painting", 102],
+      ["camera", 103],
+      ["rangefinder", 103],
+      ["car", 104],
+      ["coupe", 104],
+      ["tourer", 104],
+      ["ring", 105],
+      ["diamond", 105],
+      ["vase", 106],
+      ["porcelain", 106],
+      ["turntable", 107],
+      ["audio", 107],
+      ["vinyl", 107],
+      ["guitar", 108],
+      ["instrument", 108]
+    ];
+    for (const [kw, id] of keywords) {
+      if (q.includes(kw)) {
+        const found = state.auctions.find((a) => a.id === id);
+        if (found) return found;
+      }
+    }
+    return state.auctions.find((a) => q.includes(a.title.toLowerCase().split(" ")[0])) || null;
+  }
+
+  function generateAIReply(rawQuery) {
+    const q = rawQuery.trim().toLowerCase();
+    const now = Date.now();
+    const active = state.auctions.filter((a) => a.status === "active" && a.endTime > now);
+    const upcoming = state.auctions.filter((a) => a.status === "upcoming");
+    const ended = state.auctions.filter((a) => a.status === "ended");
+
+    // 1. Direct bid intent e.g. "bid 42000 on watch"
+    const bidAmountMatch = q.match(/(?:bid|offer|place)\s*(?:₹|rs\.?)?\s*(\d{3,8})/);
+    const matchedLot = findLotFromText(q);
+    if (bidAmountMatch && matchedLot) {
+      const offer = Number(bidAmountMatch[1]);
+      if (matchedLot.status !== "active") {
+        return {
+          text: `"${matchedLot.title}" is currently ${matchedLot.status}, so live bidding is not open yet.`,
+          actions: [{ type: "goto", label: "Check Schedule", target: "schedule" }]
+        };
+      }
+      if (offer <= matchedLot.currentPrice) {
+        const suggested = matchedLot.currentPrice + 1000;
+        return {
+          text: `Your offer of ${formatINR(offer)} must exceed the current bid of ${formatINR(matchedLot.currentPrice)} on ${matchedLot.title}.`,
+          actions: [
+            { type: "confirmBid", label: `Confirm ${formatINR(suggested)} Bid`, auctionId: matchedLot.id, amount: suggested }
+          ]
+        };
+      }
+      return {
+        text: `Ready to place ${formatINR(offer)} on ${matchedLot.title} (currently ${formatINR(matchedLot.currentPrice)}). Click below to confirm!`,
+        actions: [
+          { type: "confirmBid", label: `Confirm ${formatINR(offer)} Bid`, auctionId: matchedLot.id, amount: offer },
+          { type: "history", label: "View Bid History", auctionId: matchedLot.id }
+        ]
+      };
+    }
+
+    // 2. Ending soonest
+    if (q.includes("ending") || q.includes("soon") || q.includes("urgent") || q.includes("timer")) {
+      if (active.length === 0) {
+        return {
+          text: "No auctions are currently active right now. Check the Schedule or launch one in the Admin Panel.",
+          actions: [{ type: "goto", label: "Open Schedule", target: "schedule" }]
+        };
+      }
+      const soonest = [...active].sort((a, b) => a.endTime - b.endTime)[0];
+      const rem = formatCountdown(soonest.endTime - now);
+      return {
+        text: `The lot ending soonest is "${soonest.title}" with ${rem} remaining.`,
+        bullets: [
+          `Current Bid: ${formatINR(soonest.currentPrice)} (${soonest.bidsCount} bids)`,
+          `Current Leader: ${soonest.highestBidder || "None"}`
+        ],
+        actions: [
+          { type: "confirmBid", label: `Quick Bid ${formatINR(soonest.currentPrice + 1000)}`, auctionId: soonest.id, amount: soonest.currentPrice + 1000 },
+          { type: "goto", label: "Open Live Room", target: "live-auction" }
+        ]
+      };
+    }
+
+    // 3. Budget / under X / recommend
+    if (q.includes("under") || q.includes("budget") || q.includes("cheap") || q.includes("recommend")) {
+      const budgetMatch = q.match(/(\d[\d,]{2,})/);
+      const maxBudget = budgetMatch ? Number(budgetMatch[1].replace(/,/g, "")) : 50000;
+      const matches = active.filter((a) => a.currentPrice <= maxBudget);
+      if (matches.length === 0) {
+        return {
+          text: `All active lots are currently above ${formatINR(maxBudget)}.`,
+          bullets: active.map((a) => `${a.title}: ${formatINR(a.currentPrice)}`),
+          actions: [{ type: "goto", label: "Browse All Lots", target: "live-auction" }]
+        };
+      }
+      return {
+        text: `Here are ${matches.length} active lot(s) under ${formatINR(maxBudget)}:`,
+        bullets: matches.map((a) => `${a.title} (${a.category}) — ${formatINR(a.currentPrice)} • ${formatCountdown(a.endTime - now)} left`),
+        actions: [{ type: "goto", label: "Enter Live Room", target: "live-auction" }]
+      };
+    }
+
+    // 4. Specific lot inquiry
+    if (matchedLot) {
+      const rem = matchedLot.status === "ended" ? "Closed" : formatCountdown(Math.max(0, matchedLot.endTime - now));
+      const actions = [{ type: "history", label: "Inspect Bid History", auctionId: matchedLot.id }];
+      if (matchedLot.status === "active") {
+        actions.unshift({
+          type: "confirmBid",
+          label: `Quick Bid ${formatINR(matchedLot.currentPrice + 1000)}`,
+          auctionId: matchedLot.id,
+          amount: matchedLot.currentPrice + 1000
+        });
+      }
+      return {
+        text: `Lot #${matchedLot.id} — ${matchedLot.title} (${matchedLot.category})`,
+        bullets: [
+          `Status: ${matchedLot.status.toUpperCase()} • Time Left: ${rem}`,
+          `Current Price: ${formatINR(matchedLot.currentPrice)} (Start: ${formatINR(matchedLot.startPrice)})`,
+          `Bids: ${matchedLot.bidsCount} • Leading/Winner: ${matchedLot.winner || matchedLot.highestBidder || "None"}`
+        ],
+        actions
+      };
+    }
+
+    // 5. My bids / account status
+    if (q.includes("my bid") || q.includes("winning") || q.includes("outbid") || q.includes("status") || q.includes("account")) {
+      if (!state.currentUser) {
+        return {
+          text: "You are browsing as a Guest User. Sign in or register a bidder account to track your winning and outbid lots.",
+          actions: [{ type: "goto", label: "Register / Sign In", target: "register-bidder" }]
+        };
+      }
+      const myBids = state.bids.filter((b) => b.bidderEmail === state.currentUser.email);
+      const winning = myBids.filter((b) => b.status === "winning" || b.status === "won");
+      const outbid = myBids.filter((b) => b.status === "outbid");
+      return {
+        text: `Bid summary for ${state.currentUser.name}:`,
+        bullets: [
+          `Total Bids Placed: ${myBids.length}`,
+          `Winning / Won: ${winning.length}`,
+          `Outbid Alerts: ${outbid.length}`
+        ],
+        actions: [
+          { type: "goto", label: "Open My Bids", target: "my-bids" },
+          { type: "goto", label: "Live Auction Room", target: "live-auction" }
+        ]
+      };
+    }
+
+    // 6. Reports / revenue / analytics
+    if (q.includes("report") || q.includes("revenue") || q.includes("analytics") || q.includes("csv") || q.includes("stat")) {
+      const totalVal = state.auctions.reduce((s, a) => s + a.currentPrice, 0);
+      const closedRev = ended.reduce((s, a) => s + (a.bidsCount > 0 ? a.currentPrice : 0), 0);
+      return {
+        text: "LiveAuction Analytics Snapshot:",
+        bullets: [
+          `Active Lots: ${active.length} • Upcoming: ${upcoming.length} • Completed: ${ended.length}`,
+          `Closed Revenue: ${formatINR(closedRev)}`,
+          `Total Portfolio Valuation: ${formatINR(totalVal)}`,
+          `Registered Bidders: ${state.bidders.length}`
+        ],
+        actions: [
+          { type: "goto", label: "Open Reports", target: "reports" },
+          { type: "export", label: "Export CSV" }
+        ]
+      };
+    }
+
+    // 7. Live / active / upcoming / schedule
+    if (q.includes("live") || q.includes("active") || q.includes("auction") || q.includes("lot") || q.includes("upcoming") || q.includes("schedule")) {
+      return {
+        text: `There are currently ${active.length} active auctions and ${upcoming.length} upcoming lots:`,
+        bullets: active.map((a) => `${a.title} — ${formatINR(a.currentPrice)} (${formatCountdown(a.endTime - now)} left)`),
+        actions: [
+          { type: "goto", label: "Live Auction Room", target: "live-auction" },
+          { type: "goto", label: "Full Schedule", target: "schedule" }
+        ]
+      };
+    }
+
+    // 8. Dark mode / theme
+    if (q.includes("dark") || q.includes("light") || q.includes("theme")) {
+      return {
+        text: `Dark mode is currently ${state.darkMode ? "ON" : "OFF"}. You can switch themes below.`,
+        actions: [{ type: "theme", label: "Toggle Dark / Light Mode" }]
+      };
+    }
+
+    // Default helpful response
+    return {
+      text: `I can help you navigate ${active.length} live auctions, inspect item prices, check outbid status, or place quick bids.`,
+      bullets: [
+        "Ask about a specific item (e.g. \"watch\", \"turntable\", \"guitar\", \"camera\")",
+        "Ask \"Which auction is ending soonest?\" or \"Under ₹50,000\"",
+        "Say \"Bid 42000 on watch\" for a one-click bid prompt"
+      ],
+      actions: [
+        { type: "goto", label: "Live Auction Room", target: "live-auction" },
+        { type: "goto", label: "Admin Panel", target: "admin" }
+      ]
+    };
+  }
+
+  function submitAiMessage(text) {
+    const clean = text.trim();
+    if (!clean) return;
+    const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    state.aiMessages.push({
+      id: Date.now(),
+      role: "user",
+      text: clean,
+      timestamp: nowTime
+    });
+    if (state.aiMessages.length > 60) {
+      state.aiMessages.shift();
+    }
+    state.aiTyping = true;
+    saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
+    renderAiChat();
+
+    setTimeout(() => {
+      const reply = generateAIReply(clean);
+      state.aiTyping = false;
+      state.aiMessages.push({
+        id: Date.now() + 1,
+        role: "assistant",
+        text: reply.text,
+        bullets: reply.bullets || [],
+        actions: reply.actions || [],
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      if (state.aiMessages.length > 60) {
+        state.aiMessages.shift();
+      }
+      saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
+      renderAiChat();
+    }, 320);
+  }
+
+  function renderAiActionButtons(actions) {
+    if (!Array.isArray(actions) || actions.length === 0) return "";
+    const btns = actions
+      .map((act) => {
+        if (act.type === "goto") {
+          return `<button type="button" class="btn-outline btn-sm" data-goto="${escapeHTML(act.target)}">${escapeHTML(act.label)}</button>`;
+        }
+        if (act.type === "confirmBid") {
+          return `<button type="button" class="btn-primary btn-sm" data-ai-confirm-bid="${Number(act.auctionId)}" data-amount="${Number(act.amount)}">${escapeHTML(act.label)}</button>`;
+        }
+        if (act.type === "history") {
+          return `<button type="button" class="btn-outline btn-sm" data-open-history="${Number(act.auctionId)}">${escapeHTML(act.label)}</button>`;
+        }
+        if (act.type === "export") {
+          return `<button type="button" class="btn-primary btn-sm" data-ai-export="true">${escapeHTML(act.label)}</button>`;
+        }
+        if (act.type === "theme") {
+          return `<button type="button" class="btn-outline btn-sm" data-ai-theme="true">${escapeHTML(act.label)}</button>`;
+        }
+        return "";
+      })
+      .join("");
+    return `<div class="ai-actions">${btns}</div>`;
+  }
+
+  function renderAiChat() {
+    const container = document.getElementById("aiChatMessages");
+    if (!container) return;
+
+    const msgsHTML = state.aiMessages
+      .map((m) => {
+        const bulletsHTML =
+          Array.isArray(m.bullets) && m.bullets.length > 0
+            ? `<ul class="ai-msg-list">${m.bullets.map((b) => `<li>${escapeHTML(b)}</li>`).join("")}</ul>`
+            : "";
+        const actionsHTML = m.role === "assistant" ? renderAiActionButtons(m.actions) : "";
+        return `
+          <div class="ai-msg ${m.role === "user" ? "user" : "assistant"}">
+            <div>${escapeHTML(m.text)}</div>
+            ${bulletsHTML}
+            ${actionsHTML}
+            <span class="ai-msg-time">${escapeHTML(m.timestamp)}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    const typingHTML = state.aiTyping
+      ? `<div class="ai-typing"><i class="fas fa-circle-notch fa-spin"></i> AI is checking live lots...</div>`
+      : "";
+
+    container.innerHTML = msgsHTML + typingHTML;
+    container.scrollTop = container.scrollHeight;
   }
 
   // Initialization
   function init() {
     applyTheme();
     bindEvents();
+    renderAiChat();
 
     const initialHash = window.location.hash.replace("#", "");
     const startPage = PAGE_META[initialHash] ? initialHash : "dashboard";

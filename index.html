@@ -349,8 +349,13 @@
       <section id="chat" class="page" aria-labelledby="chat-heading">
         <div class="page-heading">
           <div>
-            <h1 id="chat-heading">Live Auction Chat</h1>
-            <p>Discuss lots, ask auctioneers questions, and follow bidder reactions in real time.</p>
+            <h1 id="chat-heading">Live Auction Chat &amp; AI Assistant</h1>
+            <p>Discuss lots with bidders on the floor or ask the AI Auction Assistant for live insights.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" id="openAiFromChatBtn" class="btn-primary">
+              <i class="fas fa-robot"></i> Open AI Chat Assistant
+            </button>
           </div>
         </div>
 
@@ -597,6 +602,49 @@
     </div>
     <div id="modalBody" class="modal-body"></div>
   </dialog>
+
+  <!-- AI CHAT ASSISTANT WIDGET -->
+  <button type="button" id="aiFabBtn" class="ai-fab" aria-label="Open AI Auction Assistant" aria-expanded="false" aria-controls="aiChatPanel">
+    <i class="fas fa-robot"></i>
+    <span>AI Chat</span>
+  </button>
+
+  <section id="aiChatPanel" class="ai-chat-panel card" aria-label="AI Auction Assistant" hidden>
+    <header class="ai-chat-header">
+      <div class="ai-chat-title">
+        <span class="ai-avatar"><i class="fas fa-robot"></i></span>
+        <div>
+          <h3>LiveAuction AI Assistant</h3>
+          <span class="ai-status-text"><span class="pulse-dot"></span> Live Lot Intelligence</span>
+        </div>
+      </div>
+      <div class="ai-header-actions">
+        <button type="button" id="aiClearBtn" class="icon-btn btn-sm" title="Clear AI conversation" aria-label="Clear AI chat">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+        <button type="button" id="aiCloseBtn" class="icon-btn btn-sm" aria-label="Close AI chat">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite"></div>
+
+    <div class="ai-prompt-chips" id="aiPromptChips">
+      <button type="button" class="chip-btn" data-ai-prompt="What auctions are live right now?">Live lots</button>
+      <button type="button" class="chip-btn" data-ai-prompt="Which auction is ending soonest?">Ending soon</button>
+      <button type="button" class="chip-btn" data-ai-prompt="Recommend auctions under ₹50,000">Under ₹50,000</button>
+      <button type="button" class="chip-btn" data-ai-prompt="Check my bid status">My bid status</button>
+      <button type="button" class="chip-btn" data-ai-prompt="Summarize auction revenue and reports">Report summary</button>
+    </div>
+
+    <form id="aiChatForm" class="ai-chat-input">
+      <input type="text" id="aiChatInput" placeholder="Ask AI about bids, prices, lots, or timers..." maxlength="300" required>
+      <button type="submit" class="btn-primary" aria-label="Send message to AI">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </form>
+  </section>
 
   <!-- TOAST CONTAINER -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
