@@ -807,7 +807,8 @@ label {
 
 .auction-media {
   position: relative;
-  height: 170px;
+  aspect-ratio: 16 / 10;
+  width: 100%;
   background: var(--surface-alt);
   overflow: hidden;
 }
@@ -1312,6 +1313,56 @@ tbody tr:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.image-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.image-preview-thumb {
+  width: 112px;
+  height: 70px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  flex-shrink: 0;
+}
+
+.table-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.table-thumb {
+  width: 48px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.schedule-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.modal-lot-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
 }
 
 /* REPORTS CHARTS */

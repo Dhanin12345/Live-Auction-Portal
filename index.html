@@ -478,16 +478,30 @@
                 </div>
               </div>
 
-              <div class="form-group">
-                <label for="newAuctionImage">Artwork Preset</label>
-                <select id="newAuctionImage">
-                  <option value="assets/images/luxury-watch.svg">Luxury Watch</option>
-                  <option value="assets/images/original-artwork.svg">Original Artwork</option>
-                  <option value="assets/images/vintage-camera.svg">Vintage Camera</option>
-                  <option value="assets/images/classic-car.svg">Classic Sports Car</option>
-                  <option value="assets/images/diamond-ring.svg">Diamond Jewelry</option>
-                  <option value="assets/images/antique-vase.svg">Antique Ceramic Vase</option>
-                </select>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="newAuctionImage">Artwork Preset</label>
+                  <select id="newAuctionImage">
+                    <option value="assets/images/luxury-watch.svg">Luxury Watch</option>
+                    <option value="assets/images/original-artwork.svg">Original Artwork</option>
+                    <option value="assets/images/vintage-camera.svg">Vintage Camera</option>
+                    <option value="assets/images/classic-car.svg">Classic Sports Car</option>
+                    <option value="assets/images/diamond-ring.svg">Diamond Jewelry</option>
+                    <option value="assets/images/antique-vase.svg">Antique Ceramic Vase</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="newAuctionImageUrl">Custom Image URL (Optional)</label>
+                  <input type="url" id="newAuctionImageUrl" placeholder="https://example.com/item.jpg">
+                </div>
+              </div>
+
+              <div class="image-upload-row">
+                <div class="form-group" style="flex:1; margin-bottom:0;">
+                  <label for="newAuctionImageFile">Or Upload Item Image</label>
+                  <input type="file" id="newAuctionImageFile" accept="image/*">
+                </div>
+                <img id="newAuctionImagePreview" class="image-preview-thumb" src="assets/images/luxury-watch.svg" alt="Selected auction item preview">
               </div>
 
               <button type="submit" class="btn-primary">

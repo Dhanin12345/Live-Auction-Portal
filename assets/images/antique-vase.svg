@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">
-  <rect width="400" height="240" fill="#FEF2F2"/>
-  <circle cx="200" cy="120" r="84" fill="#FECACA" opacity="0.5"/>
-  <path d="M172 52 L228 52 L218 74 C244 96 250 144 226 184 L174 184 C150 144 156 96 182 74 Z" fill="#DC2626"/>
-  <path d="M178 106 L222 106 M172 134 L228 134" stroke="#FEE2E2" stroke-width="4" stroke-linecap="round"/>
-  <ellipse cx="200" cy="52" rx="28" ry="6" fill="#991B1B"/>
-  <rect x="170" y="184" width="60" height="12" rx="4" fill="#7F1D1D"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250">
+  <rect width="400" height="250" fill="#FEF2F2"/>
+  <circle cx="200" cy="125" r="85" fill="#FECACA" opacity="0.55"/>
+  <path d="M172 56 L228 56 L218 78 C244 100 250 148 226 186 L174 186 C150 148 156 100 182 78 Z" fill="#DC2626"/>
+  <path d="M178 110 L222 110 M172 138 L228 138" stroke="#FEE2E2" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="200" cy="56" rx="28" ry="6" fill="#991B1B"/>
+  <rect x="170" y="186" width="60" height="12" rx="4" fill="#7F1D1D"/>
 </svg>

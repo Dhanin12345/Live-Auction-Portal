@@ -2,14 +2,14 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    AUCTIONS: "liveAuction_auctions_v1",
-    BIDS: "liveAuction_bids_v1",
-    BIDDERS: "liveAuction_bidders_v1",
-    CURRENT_USER: "liveAuction_currentUser_v1",
-    NOTIFICATIONS: "liveAuction_notifications_v1",
-    CHAT: "liveAuction_chat_v1",
-    THEME: "liveAuction_darkMode_v1",
-    AUTOBID: "liveAuction_autoBid_v1"
+    AUCTIONS: "liveAuction_auctions_v2",
+    BIDS: "liveAuction_bids_v2",
+    BIDDERS: "liveAuction_bidders_v2",
+    CURRENT_USER: "liveAuction_currentUser_v2",
+    NOTIFICATIONS: "liveAuction_notifications_v2",
+    CHAT: "liveAuction_chat_v2",
+    THEME: "liveAuction_darkMode_v2",
+    AUTOBID: "liveAuction_autoBid_v2"
   };
 
   const SIMULATED_BOTS = [
@@ -67,14 +67,14 @@
         category: "Watches",
         description: "1974 Swiss automatic chronograph with 18k gold bezel and original box.",
         startPrice: 18000,
-        currentPrice: 26500,
-        endTime: now + 12 * 60 * 1000,
+        currentPrice: 38500,
+        endTime: now + (6 * 60 + 58) * 1000,
         startTime: now - 15 * 60 * 1000,
         status: "active",
-        bidsCount: 3,
+        bidsCount: 7,
         participants: 9,
-        highestBidder: "Rohan Verma",
-        highestBidderEmail: "rohan.verma@demo.local",
+        highestBidder: "Ananya Rao",
+        highestBidderEmail: "ananya.rao@demo.local",
         winner: null,
         image: "assets/images/luxury-watch.svg"
       },
@@ -84,11 +84,11 @@
         category: "Art",
         description: "Signed contemporary abstract oil painting on gallery-stretched Belgian linen.",
         startPrice: 30000,
-        currentPrice: 45000,
-        endTime: now + 22 * 60 * 1000,
+        currentPrice: 57500,
+        endTime: now + (16 * 60 + 58) * 1000,
         startTime: now - 10 * 60 * 1000,
         status: "active",
-        bidsCount: 2,
+        bidsCount: 9,
         participants: 6,
         highestBidder: "Meera Nair",
         highestBidderEmail: "meera.nair@demo.local",
@@ -101,14 +101,14 @@
         category: "Cameras",
         description: "Collector-grade 35mm mechanical rangefinder with 50mm f/1.4 prime lens.",
         startPrice: 22000,
-        currentPrice: 29500,
-        endTime: now + 7 * 60 * 1000,
+        currentPrice: 40500,
+        endTime: now + (1 * 60 + 58) * 1000,
         startTime: now - 20 * 60 * 1000,
         status: "active",
-        bidsCount: 2,
+        bidsCount: 8,
         participants: 7,
-        highestBidder: "Vikram Singh",
-        highestBidderEmail: "vikram.singh@demo.local",
+        highestBidder: "Meera Nair",
+        highestBidderEmail: "meera.nair@demo.local",
         winner: null,
         image: "assets/images/vintage-camera.svg"
       },
@@ -191,44 +191,74 @@
     const now = Date.now();
     return [
       {
-        id: now - 500000,
+        id: now - 40000,
         auctionId: 101,
         auctionTitle: "Vintage Luxury Chronograph Watch",
-        bidderName: "Rohan Verma",
-        bidderEmail: "rohan.verma@demo.local",
-        amount: 26500,
-        timestamp: new Date(now - 120000).toLocaleString(),
+        bidderName: "Ananya Rao",
+        bidderEmail: "ananya.rao@demo.local",
+        amount: 38500,
+        timestamp: new Date(now - 40000).toLocaleString(),
         status: "winning"
       },
       {
-        id: now - 600000,
-        auctionId: 101,
-        auctionTitle: "Vintage Luxury Chronograph Watch",
-        bidderName: "Aarav Sharma",
-        bidderEmail: "aarav@liveauction.in",
-        amount: 24000,
-        timestamp: new Date(now - 240000).toLocaleString(),
-        status: "outbid"
-      },
-      {
-        id: now - 700000,
+        id: now - 75000,
         auctionId: 102,
         auctionTitle: "Crimson Horizon Original Canvas",
         bidderName: "Meera Nair",
         bidderEmail: "meera.nair@demo.local",
-        amount: 45000,
-        timestamp: new Date(now - 180000).toLocaleString(),
+        amount: 57500,
+        timestamp: new Date(now - 75000).toLocaleString(),
         status: "winning"
       },
       {
-        id: now - 800000,
+        id: now - 95000,
+        auctionId: 103,
+        auctionTitle: "Classic Rangefinder Film Camera",
+        bidderName: "Meera Nair",
+        bidderEmail: "meera.nair@demo.local",
+        amount: 40500,
+        timestamp: new Date(now - 95000).toLocaleString(),
+        status: "winning"
+      },
+      {
+        id: now - 140000,
+        auctionId: 101,
+        auctionTitle: "Vintage Luxury Chronograph Watch",
+        bidderName: "Rohan Verma",
+        bidderEmail: "rohan.verma@demo.local",
+        amount: 35000,
+        timestamp: new Date(now - 140000).toLocaleString(),
+        status: "outbid"
+      },
+      {
+        id: now - 190000,
         auctionId: 103,
         auctionTitle: "Classic Rangefinder Film Camera",
         bidderName: "Vikram Singh",
         bidderEmail: "vikram.singh@demo.local",
-        amount: 29500,
-        timestamp: new Date(now - 210000).toLocaleString(),
-        status: "winning"
+        amount: 36500,
+        timestamp: new Date(now - 190000).toLocaleString(),
+        status: "outbid"
+      },
+      {
+        id: now - 230000,
+        auctionId: 102,
+        auctionTitle: "Crimson Horizon Original Canvas",
+        bidderName: "Aarav Sharma",
+        bidderEmail: "aarav@liveauction.in",
+        amount: 52000,
+        timestamp: new Date(now - 230000).toLocaleString(),
+        status: "outbid"
+      },
+      {
+        id: now - 280000,
+        auctionId: 101,
+        auctionTitle: "Vintage Luxury Chronograph Watch",
+        bidderName: "Aarav Sharma",
+        bidderEmail: "aarav@liveauction.in",
+        amount: 31000,
+        timestamp: new Date(now - 280000).toLocaleString(),
+        status: "outbid"
       },
       {
         id: now - 900000,
@@ -246,17 +276,24 @@
   function createSeedNotifications() {
     return [
       {
-        id: Date.now() - 100000,
-        type: "system",
-        message: "Welcome to LiveAuction Portal! Register or sign in as a bidder to start placing bids.",
-        timestamp: new Date().toLocaleString(),
+        id: Date.now() - 40000,
+        type: "outbid",
+        message: "Ananya Rao leads Vintage Luxury Chronograph Watch at ₹38,500.",
+        timestamp: new Date(Date.now() - 40000).toLocaleString(),
         read: false
       },
       {
-        id: Date.now() - 200000,
+        id: Date.now() - 75000,
         type: "outbid",
-        message: "Rohan Verma placed ₹26,500 on Vintage Luxury Chronograph Watch.",
-        timestamp: new Date(Date.now() - 120000).toLocaleString(),
+        message: "Meera Nair leads Crimson Horizon Original Canvas at ₹57,500.",
+        timestamp: new Date(Date.now() - 75000).toLocaleString(),
+        read: false
+      },
+      {
+        id: Date.now() - 100000,
+        type: "system",
+        message: "Welcome to LiveAuction Portal! Register or sign in as a bidder to place bids or edit lot images in Admin.",
+        timestamp: new Date().toLocaleString(),
         read: false
       }
     ];
@@ -355,6 +392,23 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   }
+
+  function isSafeImageSource(src) {
+    const val = String(src ?? "").trim();
+    return (
+      val.startsWith("assets/") ||
+      val.startsWith("https://") ||
+      val.startsWith("http://") ||
+      val.startsWith("data:image/")
+    );
+  }
+
+  function resolveSafeImage(src) {
+    return isSafeImageSource(src) ? src : "assets/images/luxury-watch.svg";
+  }
+
+  let pendingCreateImageDataUrl = "";
+  let pendingEditImageDataUrl = "";
 
   function formatINR(amount) {
     return `₹${Number(amount || 0).toLocaleString("en-IN")}`;
@@ -714,7 +768,7 @@
     return `
       <article class="auction-card" data-auction-id="${auction.id}">
         <div class="auction-media">
-          <img src="${escapeHTML(auction.image)}" alt="${escapeHTML(auction.title)}" loading="lazy">
+          <img src="${escapeHTML(resolveSafeImage(auction.image))}" alt="${escapeHTML(auction.title)}" loading="lazy">
           <span class="auction-category-tag">${escapeHTML(auction.category)}</span>
           <span class="badge ${getStatusBadgeClass(auction.status)} auction-status-tag">${escapeHTML(auction.status)}</span>
         </div>
@@ -924,6 +978,7 @@
 
         return `
           <div class="card schedule-card">
+            <img class="schedule-thumb" src="${escapeHTML(resolveSafeImage(a.image))}" alt="${escapeHTML(a.title)}" loading="lazy">
             <div class="schedule-card-top">
               <div>
                 <span class="stat-meta">${escapeHTML(a.category)}</span>
@@ -1077,9 +1132,15 @@
         const auction = state.auctions.find((a) => a.id === b.auctionId);
         const currentHighest = auction ? formatINR(auction.currentPrice) : formatINR(b.amount);
         const canRebid = auction && auction.status === "active" && b.status === "outbid";
+        const thumb = resolveSafeImage(auction?.image);
         return `
           <tr>
-            <td><strong>${escapeHTML(b.auctionTitle)}</strong></td>
+            <td>
+              <div class="table-item-cell">
+                <img class="table-thumb" src="${escapeHTML(thumb)}" alt="${escapeHTML(b.auctionTitle)}" loading="lazy">
+                <strong>${escapeHTML(b.auctionTitle)}</strong>
+              </div>
+            </td>
             <td>${formatINR(b.amount)}</td>
             <td>${currentHighest}</td>
             <td>${escapeHTML(b.timestamp)}</td>
@@ -1222,13 +1283,21 @@
               return `
                 <tr>
                   <td>#${a.id}</td>
-                  <td><strong>${escapeHTML(a.title)}</strong></td>
+                  <td>
+                    <div class="table-item-cell">
+                      <img class="table-thumb" src="${escapeHTML(resolveSafeImage(a.image))}" alt="${escapeHTML(a.title)}" loading="lazy">
+                      <strong>${escapeHTML(a.title)}</strong>
+                    </div>
+                  </td>
                   <td>${escapeHTML(a.category)}</td>
                   <td><span class="badge ${getStatusBadgeClass(a.status)}">${escapeHTML(a.status)}</span></td>
                   <td>${formatINR(a.currentPrice)}</td>
                   <td>${a.status === "ended" ? "Ended" : formatCountdown(rem)}</td>
                   <td>
                     <div class="admin-actions">
+                      <button type="button" class="btn-outline btn-sm" data-admin-edit="${a.id}" title="Edit lot details &amp; image">
+                        <i class="fas fa-pen"></i> Edit
+                      </button>
                       ${
                         a.status !== "active"
                           ? `<button type="button" class="btn-outline btn-sm" data-admin-start="${a.id}">Start</button>`
@@ -1336,7 +1405,12 @@
           (a) => `
           <tr>
             <td>#${a.id}</td>
-            <td><strong>${escapeHTML(a.title)}</strong></td>
+            <td>
+              <div class="table-item-cell">
+                <img class="table-thumb" src="${escapeHTML(resolveSafeImage(a.image))}" alt="${escapeHTML(a.title)}" loading="lazy">
+                <strong>${escapeHTML(a.title)}</strong>
+              </div>
+            </td>
             <td>${escapeHTML(a.category)}</td>
             <td><span class="badge ${getStatusBadgeClass(a.status)}">${escapeHTML(a.status)}</span></td>
             <td>${formatINR(a.startPrice)}</td>
@@ -1424,6 +1498,7 @@
     openModal(
       `Lot #${auction.id}: ${auction.title}`,
       `
+        <img class="modal-lot-preview" src="${escapeHTML(resolveSafeImage(auction.image))}" alt="${escapeHTML(auction.title)}">
         <p class="form-subtitle">${escapeHTML(auction.description)}</p>
         <div class="auction-price-row">
           <div>
@@ -1434,6 +1509,82 @@
         </div>
         <h4>Bid History (${history.length})</h4>
         <div class="modal-history-list">${historyHTML}</div>
+      `
+    );
+  }
+
+  function openEditAuctionModal(auctionId) {
+    const auction = state.auctions.find((a) => a.id === auctionId);
+    if (!auction) return;
+    pendingEditImageDataUrl = "";
+    const presets = [
+      ["assets/images/luxury-watch.svg", "Luxury Watch"],
+      ["assets/images/original-artwork.svg", "Original Artwork"],
+      ["assets/images/vintage-camera.svg", "Vintage Camera"],
+      ["assets/images/classic-car.svg", "Classic Sports Car"],
+      ["assets/images/diamond-ring.svg", "Diamond Jewelry"],
+      ["assets/images/antique-vase.svg", "Antique Ceramic Vase"]
+    ];
+    const categories = ["Watches", "Art", "Cameras", "Automobiles", "Jewelry", "Antiques"];
+    const isPreset = presets.some(([val]) => val === auction.image);
+
+    openModal(
+      `Edit Lot #${auction.id}`,
+      `
+        <form id="editAuctionForm" data-edit-id="${auction.id}">
+          <div class="form-group">
+            <label for="editAuctionTitle">Title</label>
+            <input type="text" id="editAuctionTitle" value="${escapeHTML(auction.title)}" required maxlength="80">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editAuctionCategory">Category</label>
+              <select id="editAuctionCategory">
+                ${categories
+                  .map(
+                    (c) => `<option value="${c}" ${c === auction.category ? "selected" : ""}>${c}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editAuctionCurrentPrice">Current Bid (₹)</label>
+              <input type="number" id="editAuctionCurrentPrice" min="100" step="100" value="${auction.currentPrice}" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="editAuctionDesc">Description</label>
+            <textarea id="editAuctionDesc" rows="2" required maxlength="240">${escapeHTML(auction.description)}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="editAuctionImagePreset">Artwork Preset</label>
+              <select id="editAuctionImagePreset">
+                ${presets
+                  .map(
+                    ([val, label]) =>
+                      `<option value="${val}" ${val === auction.image ? "selected" : ""}>${label}</option>`
+                  )
+                  .join("")}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editAuctionImageUrl">Custom Image URL</label>
+              <input type="url" id="editAuctionImageUrl" value="${!isPreset && auction.image.startsWith("http") ? escapeHTML(auction.image) : ""}" placeholder="https://...">
+            </div>
+          </div>
+          <div class="image-upload-row">
+            <div class="form-group" style="flex:1; margin-bottom:0;">
+              <label for="editAuctionImageFile">Upload New Image</label>
+              <input type="file" id="editAuctionImageFile" accept="image/*">
+            </div>
+            <img id="editAuctionImagePreview" class="image-preview-thumb" src="${escapeHTML(resolveSafeImage(auction.image))}" alt="Lot preview">
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button type="button" class="btn-outline" id="cancelEditBtn">Cancel</button>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </div>
+        </form>
       `
     );
   }
@@ -1627,6 +1778,17 @@
       }
 
       // Admin controls
+      const editBtn = e.target.closest("[data-admin-edit]");
+      if (editBtn) {
+        openEditAuctionModal(Number(editBtn.dataset.adminEdit));
+        return;
+      }
+
+      if (e.target.closest("#cancelEditBtn")) {
+        closeModal();
+        return;
+      }
+
       const startBtn = e.target.closest("[data-admin-start]");
       if (startBtn) {
         const auction = state.auctions.find((a) => a.id === Number(startBtn.dataset.adminStart));
@@ -1935,6 +2097,119 @@
       showToast("Notifications cleared.", "info");
     });
 
+    // Admin Create Auction Image Preview & File Upload
+    const syncCreatePreview = () => {
+      const preview = document.getElementById("newAuctionImagePreview");
+      const urlVal = document.getElementById("newAuctionImageUrl")?.value.trim();
+      const presetVal = document.getElementById("newAuctionImage")?.value;
+      if (!preview) return;
+      if (pendingCreateImageDataUrl) {
+        preview.src = pendingCreateImageDataUrl;
+      } else if (urlVal && isSafeImageSource(urlVal)) {
+        preview.src = urlVal;
+      } else if (presetVal) {
+        preview.src = presetVal;
+      }
+    };
+
+    document.getElementById("newAuctionImage")?.addEventListener("change", () => {
+      pendingCreateImageDataUrl = "";
+      syncCreatePreview();
+    });
+    document.getElementById("newAuctionImageUrl")?.addEventListener("input", () => {
+      pendingCreateImageDataUrl = "";
+      syncCreatePreview();
+    });
+    document.getElementById("newAuctionImageFile")?.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string" && isSafeImageSource(reader.result)) {
+          pendingCreateImageDataUrl = reader.result;
+          syncCreatePreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Modal Edit Auction live image & submit handling (delegated)
+    document.getElementById("modalBody")?.addEventListener("change", (e) => {
+      if (e.target.id === "editAuctionImagePreset") {
+        pendingEditImageDataUrl = "";
+        const preview = document.getElementById("editAuctionImagePreview");
+        if (preview) preview.src = e.target.value;
+      } else if (e.target.id === "editAuctionImageFile") {
+        const file = e.target.files?.[0];
+        if (!file || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === "string" && isSafeImageSource(reader.result)) {
+            pendingEditImageDataUrl = reader.result;
+            const preview = document.getElementById("editAuctionImagePreview");
+            if (preview) preview.src = reader.result;
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById("modalBody")?.addEventListener("input", (e) => {
+      if (e.target.id === "editAuctionImageUrl") {
+        const val = e.target.value.trim();
+        const preview = document.getElementById("editAuctionImagePreview");
+        if (preview && isSafeImageSource(val)) {
+          pendingEditImageDataUrl = "";
+          preview.src = val;
+        }
+      }
+    });
+
+    document.getElementById("modalBody")?.addEventListener("submit", (e) => {
+      if (e.target.id !== "editAuctionForm") return;
+      e.preventDefault();
+      const id = Number(e.target.dataset.editId);
+      const auction = state.auctions.find((a) => a.id === id);
+      if (!auction) return;
+
+      const title = document.getElementById("editAuctionTitle").value.trim();
+      const category = document.getElementById("editAuctionCategory").value;
+      const desc = document.getElementById("editAuctionDesc").value.trim();
+      const price = Number(document.getElementById("editAuctionCurrentPrice").value);
+      const preset = document.getElementById("editAuctionImagePreset").value;
+      const customUrl = document.getElementById("editAuctionImageUrl").value.trim();
+
+      if (title.length < 3 || desc.length < 5 || !Number.isFinite(price) || price < 100) {
+        showToast("Please enter valid lot details.", "error");
+        return;
+      }
+
+      let nextImage = auction.image;
+      if (pendingEditImageDataUrl) {
+        nextImage = pendingEditImageDataUrl;
+      } else if (customUrl && isSafeImageSource(customUrl)) {
+        nextImage = customUrl;
+      } else if (preset) {
+        nextImage = preset;
+      }
+
+      auction.title = title;
+      auction.category = category;
+      auction.description = desc;
+      auction.currentPrice = Math.round(price);
+      auction.image = resolveSafeImage(nextImage);
+
+      state.bids.forEach((b) => {
+        if (b.auctionId === auction.id) b.auctionTitle = title;
+      });
+
+      pendingEditImageDataUrl = "";
+      persistAll();
+      closeModal();
+      renderAll();
+      showToast(`Updated "${title}"`, "success");
+    });
+
     // Admin Create Auction Form
     document.getElementById("createAuctionForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1944,7 +2219,14 @@
       const price = Number(document.getElementById("newAuctionPrice").value);
       const durationMin = Number(document.getElementById("newAuctionDuration").value);
       const status = document.getElementById("newAuctionStatus").value;
-      const image = document.getElementById("newAuctionImage").value;
+      const presetImage = document.getElementById("newAuctionImage").value;
+      const customUrl = document.getElementById("newAuctionImageUrl")?.value.trim();
+
+      const chosenImage = pendingCreateImageDataUrl
+        ? pendingCreateImageDataUrl
+        : customUrl && isSafeImageSource(customUrl)
+          ? customUrl
+          : presetImage;
 
       if (title.length < 3 || desc.length < 5 || !Number.isFinite(price) || price < 100 || durationMin < 1) {
         showToast("Please complete all auction fields with valid values.", "error");
@@ -1971,13 +2253,16 @@
         highestBidder: null,
         highestBidderEmail: null,
         winner: null,
-        image
+        image: resolveSafeImage(chosenImage)
       };
 
       state.auctions.unshift(newAuction);
+      pendingCreateImageDataUrl = "";
       addNotification("system", `New auction lot created: "${title}" (${status}).`);
       persistAll();
       e.target.reset();
+      const preview = document.getElementById("newAuctionImagePreview");
+      if (preview) preview.src = "assets/images/luxury-watch.svg";
       renderAll();
       showToast(`Launched "${title}"`, "success");
     });
