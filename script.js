@@ -2,14 +2,14 @@
   "use strict";
 
   const STORAGE_KEYS = {
-    AUCTIONS: "liveAuction_auctions_v2",
-    BIDS: "liveAuction_bids_v2",
-    BIDDERS: "liveAuction_bidders_v2",
-    CURRENT_USER: "liveAuction_currentUser_v2",
-    NOTIFICATIONS: "liveAuction_notifications_v2",
-    CHAT: "liveAuction_chat_v2",
-    THEME: "liveAuction_darkMode_v2",
-    AUTOBID: "liveAuction_autoBid_v2"
+    AUCTIONS: "liveAuction_auctions_v3",
+    BIDS: "liveAuction_bids_v3",
+    BIDDERS: "liveAuction_bidders_v3",
+    CURRENT_USER: "liveAuction_currentUser_v3",
+    NOTIFICATIONS: "liveAuction_notifications_v3",
+    CHAT: "liveAuction_chat_v3",
+    THEME: "liveAuction_darkMode_v3",
+    AUTOBID: "liveAuction_autoBid_v3"
   };
 
   const SIMULATED_BOTS = [
@@ -67,16 +67,16 @@
         category: "Watches",
         description: "1974 Swiss automatic chronograph with 18k gold bezel and original box.",
         startPrice: 18000,
-        currentPrice: 38500,
+        currentPrice: 40500,
         endTime: now + (6 * 60 + 58) * 1000,
         startTime: now - 15 * 60 * 1000,
         status: "active",
-        bidsCount: 7,
+        bidsCount: 8,
         participants: 9,
-        highestBidder: "Ananya Rao",
-        highestBidderEmail: "ananya.rao@demo.local",
+        highestBidder: "Vikram Singh",
+        highestBidderEmail: "vikram.singh@demo.local",
         winner: null,
-        image: "assets/images/luxury-watch.svg"
+        image: "assets/images/luxury-watch.jpg"
       },
       {
         id: 102,
@@ -93,7 +93,7 @@
         highestBidder: "Meera Nair",
         highestBidderEmail: "meera.nair@demo.local",
         winner: null,
-        image: "assets/images/original-artwork.svg"
+        image: "assets/images/original-artwork.jpg"
       },
       {
         id: 103,
@@ -102,7 +102,7 @@
         description: "Collector-grade 35mm mechanical rangefinder with 50mm f/1.4 prime lens.",
         startPrice: 22000,
         currentPrice: 40500,
-        endTime: now + (1 * 60 + 58) * 1000,
+        endTime: now + (4 * 60 + 30) * 1000,
         startTime: now - 20 * 60 * 1000,
         status: "active",
         bidsCount: 8,
@@ -110,7 +110,41 @@
         highestBidder: "Meera Nair",
         highestBidderEmail: "meera.nair@demo.local",
         winner: null,
-        image: "assets/images/vintage-camera.svg"
+        image: "assets/images/vintage-camera.jpg"
+      },
+      {
+        id: 107,
+        title: "Audiophile Vacuum Tube Turntable",
+        category: "Audio",
+        description: "Hand-finished walnut & brushed brass belt-drive turntable with Class-A tube preamp.",
+        startPrice: 28000,
+        currentPrice: 34500,
+        endTime: now + 19 * 60 * 1000,
+        startTime: now - 8 * 60 * 1000,
+        status: "active",
+        bidsCount: 3,
+        participants: 8,
+        highestBidder: "Rohan Verma",
+        highestBidderEmail: "rohan.verma@demo.local",
+        winner: null,
+        image: "assets/images/vintage-turntable.jpg"
+      },
+      {
+        id: 108,
+        title: "1959 Heritage Sunburst Collector Guitar",
+        category: "Instruments",
+        description: "Custom-shop flamed maple cherry sunburst electric guitar with original hardshell case.",
+        startPrice: 85000,
+        currentPrice: 85000,
+        endTime: now + 150 * 60 * 1000,
+        startTime: now + 45 * 60 * 1000,
+        status: "upcoming",
+        bidsCount: 0,
+        participants: 12,
+        highestBidder: null,
+        highestBidderEmail: null,
+        winner: null,
+        image: "assets/images/vintage-guitar.jpg"
       },
       {
         id: 104,
@@ -127,7 +161,7 @@
         highestBidder: null,
         highestBidderEmail: null,
         winner: null,
-        image: "assets/images/classic-car.svg"
+        image: "assets/images/classic-car.jpg"
       },
       {
         id: 105,
@@ -144,7 +178,7 @@
         highestBidder: null,
         highestBidderEmail: null,
         winner: null,
-        image: "assets/images/diamond-ring.svg"
+        image: "assets/images/diamond-ring.jpg"
       },
       {
         id: 106,
@@ -161,7 +195,7 @@
         highestBidder: "Ananya Rao",
         highestBidderEmail: "ananya.rao@demo.local",
         winner: "Ananya Rao",
-        image: "assets/images/antique-vase.svg"
+        image: "assets/images/antique-vase.jpg"
       }
     ];
   }
@@ -191,14 +225,34 @@
     const now = Date.now();
     return [
       {
-        id: now - 40000,
+        id: now - 25000,
+        auctionId: 101,
+        auctionTitle: "Vintage Luxury Chronograph Watch",
+        bidderName: "Vikram Singh",
+        bidderEmail: "vikram.singh@demo.local",
+        amount: 40500,
+        timestamp: new Date(now - 25000).toLocaleString(),
+        status: "winning"
+      },
+      {
+        id: now - 35000,
+        auctionId: 107,
+        auctionTitle: "Audiophile Vacuum Tube Turntable",
+        bidderName: "Rohan Verma",
+        bidderEmail: "rohan.verma@demo.local",
+        amount: 34500,
+        timestamp: new Date(now - 35000).toLocaleString(),
+        status: "winning"
+      },
+      {
+        id: now - 45000,
         auctionId: 101,
         auctionTitle: "Vintage Luxury Chronograph Watch",
         bidderName: "Ananya Rao",
         bidderEmail: "ananya.rao@demo.local",
         amount: 38500,
-        timestamp: new Date(now - 40000).toLocaleString(),
-        status: "winning"
+        timestamp: new Date(now - 45000).toLocaleString(),
+        status: "outbid"
       },
       {
         id: now - 75000,
@@ -231,6 +285,16 @@
         status: "outbid"
       },
       {
+        id: now - 165000,
+        auctionId: 107,
+        auctionTitle: "Audiophile Vacuum Tube Turntable",
+        bidderName: "Aarav Sharma",
+        bidderEmail: "aarav@liveauction.in",
+        amount: 32000,
+        timestamp: new Date(now - 165000).toLocaleString(),
+        status: "outbid"
+      },
+      {
         id: now - 190000,
         auctionId: 103,
         auctionTitle: "Classic Rangefinder Film Camera",
@@ -248,16 +312,6 @@
         bidderEmail: "aarav@liveauction.in",
         amount: 52000,
         timestamp: new Date(now - 230000).toLocaleString(),
-        status: "outbid"
-      },
-      {
-        id: now - 280000,
-        auctionId: 101,
-        auctionTitle: "Vintage Luxury Chronograph Watch",
-        bidderName: "Aarav Sharma",
-        bidderEmail: "aarav@liveauction.in",
-        amount: 31000,
-        timestamp: new Date(now - 280000).toLocaleString(),
         status: "outbid"
       },
       {
@@ -404,7 +458,7 @@
   }
 
   function resolveSafeImage(src) {
-    return isSafeImageSource(src) ? src : "assets/images/luxury-watch.svg";
+    return isSafeImageSource(src) ? src : "assets/images/luxury-watch.jpg";
   }
 
   let pendingCreateImageDataUrl = "";
@@ -1518,14 +1572,16 @@
     if (!auction) return;
     pendingEditImageDataUrl = "";
     const presets = [
-      ["assets/images/luxury-watch.svg", "Luxury Watch"],
-      ["assets/images/original-artwork.svg", "Original Artwork"],
-      ["assets/images/vintage-camera.svg", "Vintage Camera"],
-      ["assets/images/classic-car.svg", "Classic Sports Car"],
-      ["assets/images/diamond-ring.svg", "Diamond Jewelry"],
-      ["assets/images/antique-vase.svg", "Antique Ceramic Vase"]
+      ["assets/images/luxury-watch.jpg", "Luxury Chronograph Watch"],
+      ["assets/images/original-artwork.jpg", "Original Abstract Canvas"],
+      ["assets/images/vintage-camera.jpg", "Vintage Rangefinder Camera"],
+      ["assets/images/vintage-turntable.jpg", "Audiophile Vacuum Turntable"],
+      ["assets/images/vintage-guitar.jpg", "1959 Sunburst Collector Guitar"],
+      ["assets/images/classic-car.jpg", "Classic Sports Coupe"],
+      ["assets/images/diamond-ring.jpg", "Solitaire Diamond Ring"],
+      ["assets/images/antique-vase.jpg", "Imperial Porcelain Vase"]
     ];
-    const categories = ["Watches", "Art", "Cameras", "Automobiles", "Jewelry", "Antiques"];
+    const categories = ["Watches", "Art", "Cameras", "Audio", "Instruments", "Automobiles", "Jewelry", "Antiques"];
     const isPreset = presets.some(([val]) => val === auction.image);
 
     openModal(
@@ -2262,7 +2318,7 @@
       persistAll();
       e.target.reset();
       const preview = document.getElementById("newAuctionImagePreview");
-      if (preview) preview.src = "assets/images/luxury-watch.svg";
+      if (preview) preview.src = "assets/images/luxury-watch.jpg";
       renderAll();
       showToast(`Launched "${title}"`, "success");
     });

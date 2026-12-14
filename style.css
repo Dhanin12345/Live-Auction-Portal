@@ -346,7 +346,8 @@ button {
   color: var(--red);
 }
 
-#menuToggle {
+#menuToggle,
+.icon-btn.sidebar-close {
   display: none;
 }
 
@@ -1556,7 +1557,7 @@ footer {
     transform: translateX(0);
   }
 
-  .sidebar-close {
+  .icon-btn.sidebar-close {
     display: inline-flex;
   }
 
