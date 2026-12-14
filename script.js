@@ -1240,7 +1240,10 @@
     const roomSelect = document.getElementById("chatRoomSelect");
     if (roomSelect) {
       const currentRoom = state.filters.chatRoom;
-      const options = [`<option value="general">General Auction Lounge</option>`].concat(
+      const options = [
+        `<option value="general">General Auction Lounge</option>`,
+        `<option value="ai-assistant">AI Auction Assistant</option>`
+      ].concat(
         state.auctions.map(
           (a) => `<option value="auction-${a.id}">Lot #${a.id}: ${escapeHTML(a.title)}</option>`
         )
@@ -1251,27 +1254,49 @@
 
     const msgContainer = document.getElementById("chatMessages");
     if (msgContainer) {
-      const roomMsgs = state.chatMessages.filter((m) => m.room === state.filters.chatRoom);
-      if (roomMsgs.length === 0) {
-        msgContainer.innerHTML = `<p class="system-message">No messages in this room yet. Start the conversation!</p>`;
+      if (state.filters.chatRoom === "ai-assistant") {
+        msgContainer.innerHTML = renderAiMessageListHTML();
       } else {
-        msgContainer.innerHTML = roomMsgs
-          .map((m) => {
-            if (m.isSystem) {
-              return `<div class="system-message">${escapeHTML(m.text)}</div>`;
-            }
-            const isOwn = state.currentUser && m.email === state.currentUser.email;
-            return `
-              <div class="chat-message ${isOwn ? "own" : ""}">
-                <div class="chat-msg-meta">
-                  <span class="chat-msg-author">${escapeHTML(m.author)}</span>
-                  <span>${escapeHTML(m.timestamp)}</span>
+        const roomMsgs = state.chatMessages.filter((m) => m.room === state.filters.chatRoom);
+        if (roomMsgs.length === 0) {
+          msgContainer.innerHTML = `<p class="system-message">No messages in this room yet. Start the conversation or ask AI a question!</p>`;
+        } else {
+          msgContainer.innerHTML = roomMsgs
+            .map((m) => {
+              if (m.isSystem) {
+                return `<div class="system-message">${escapeHTML(m.text)}</div>`;
+              }
+              if (m.isAi) {
+                const bulletsHTML =
+                  Array.isArray(m.bullets) && m.bullets.length > 0
+                    ? `<ul class="ai-msg-list">${m.bullets.map((b) => `<li>${escapeHTML(b)}</li>`).join("")}</ul>`
+                    : "";
+                const actionsHTML = renderAiActionButtons(m.actions);
+                return `
+                  <div class="chat-message">
+                    <div class="chat-msg-meta">
+                      <span class="chat-msg-author"><i class="fas fa-robot"></i> ${escapeHTML(m.author)}</span>
+                      <span>${escapeHTML(m.timestamp)}</span>
+                    </div>
+                    <div>${escapeHTML(m.text)}</div>
+                    ${bulletsHTML}
+                    ${actionsHTML}
+                  </div>
+                `;
+              }
+              const isOwn = state.currentUser && m.email === state.currentUser.email;
+              return `
+                <div class="chat-message ${isOwn ? "own" : ""}">
+                  <div class="chat-msg-meta">
+                    <span class="chat-msg-author">${escapeHTML(m.author)}</span>
+                    <span>${escapeHTML(m.timestamp)}</span>
+                  </div>
+                  <div>${escapeHTML(m.text)}</div>
                 </div>
-                <div>${escapeHTML(m.text)}</div>
-              </div>
-            `;
-          })
-          .join("");
+              `;
+            })
+            .join("");
+        }
       }
       msgContainer.scrollTop = msgContainer.scrollHeight;
     }
@@ -1279,6 +1304,7 @@
     const participantsList = document.getElementById("chatParticipantsList");
     if (participantsList) {
       const activeNames = [
+        "LiveAuction AI (Assistant)",
         ...(state.currentUser ? [`${state.currentUser.name} (You)`] : ["Guest Observer"]),
         ...SIMULATED_BOTS.map((b) => b.name)
       ];
@@ -2127,12 +2153,19 @@
       const text = input.value.trim();
       if (!text) return;
 
+      if (state.filters.chatRoom === "ai-assistant") {
+        input.value = "";
+        submitAiMessage(text);
+        return;
+      }
+
       const author = state.currentUser ? state.currentUser.name : "Guest User";
       const email = state.currentUser ? state.currentUser.email : "guest";
+      const targetRoom = state.filters.chatRoom;
 
       state.chatMessages.push({
         id: Date.now(),
-        room: state.filters.chatRoom,
+        room: targetRoom,
         author,
         email,
         text,
@@ -2146,7 +2179,61 @@
       saveJSON(STORAGE_KEYS.CHAT, state.chatMessages);
       input.value = "";
       renderChat();
+
+      // Auto-respond in Floor Chat using AI for bid commands/questions, or simulated bidder reaction
+      const lower = text.toLowerCase();
+      const isBidOrAiQuery =
+        /(?:just\s+placed|placed?|bid|offer)\s*(?:of\s*)?(?:₹|\$|rs\.?|inr)?\s*[\d,]{3,}/i.test(lower) ||
+        lower.includes("@ai") ||
+        lower.includes("?") ||
+        /\b(live|active|ending|soon|under|recommend|status|report|revenue|price|timer)\b/.test(lower);
+
+      setTimeout(() => {
+        if (isBidOrAiQuery) {
+          const roomLotId = targetRoom.startsWith("auction-")
+            ? Number(targetRoom.replace("auction-", ""))
+            : null;
+          const aiInput = roomLotId && !findLotFromText(text) ? `${text} #${roomLotId}` : text;
+          const reply = generateAIReply(aiInput);
+          state.chatMessages.push({
+            id: Date.now() + 1,
+            room: targetRoom,
+            author: "LiveAuction AI",
+            email: "ai@liveauction.local",
+            text: reply.text,
+            bullets: reply.bullets || [],
+            actions: reply.actions || [],
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isSystem: false,
+            isAi: true
+          });
+        } else {
+          const bot = SIMULATED_BOTS[Math.floor(Math.random() * SIMULATED_BOTS.length)];
+          const replies = [
+            "Exciting bidding action today!",
+            "Watching the timer closely on this round.",
+            "Good luck to everyone on the floor!",
+            "Let's see who takes the lead next."
+          ];
+          state.chatMessages.push({
+            id: Date.now() + 1,
+            room: targetRoom,
+            author: bot.name,
+            email: bot.email,
+            text: replies[Math.floor(Math.random() * replies.length)],
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isSystem: false
+          });
+        }
+        if (state.chatMessages.length > 100) {
+          state.chatMessages.shift();
+        }
+        saveJSON(STORAGE_KEYS.CHAT, state.chatMessages);
+        if (state.activePage === "chat") renderChat();
+      }, 450);
     });
+
+    document.getElementById("chatMessages")?.addEventListener("click", handleAiActionClick);
 
     // Notifications Controls
     document.getElementById("notificationFilterTabs")?.addEventListener("click", (e) => {
@@ -2374,25 +2461,7 @@
       submitAiMessage(text);
     });
 
-    document.getElementById("aiChatMessages")?.addEventListener("click", (e) => {
-      const confirmBidBtn = e.target.closest("[data-ai-confirm-bid]");
-      if (confirmBidBtn) {
-        const auctionId = Number(confirmBidBtn.dataset.aiConfirmBid);
-        const amount = Number(confirmBidBtn.dataset.amount);
-        placeBid(auctionId, amount);
-        return;
-      }
-      if (e.target.closest("[data-ai-export]")) {
-        exportCSV();
-        return;
-      }
-      if (e.target.closest("[data-ai-theme]")) {
-        state.darkMode = !state.darkMode;
-        saveJSON(STORAGE_KEYS.THEME, state.darkMode);
-        applyTheme();
-        showToast(`Switched to ${state.darkMode ? "Dark" : "Light"} mode.`, "info");
-      }
-    });
+    document.getElementById("aiChatMessages")?.addEventListener("click", handleAiActionClick);
 
     // Admin Reset Demo Data
     document.getElementById("resetDemoBtn")?.addEventListener("click", () => {
@@ -2456,6 +2525,26 @@
     }
   }
 
+  function handleAiActionClick(e) {
+    const confirmBidBtn = e.target.closest("[data-ai-confirm-bid]");
+    if (confirmBidBtn) {
+      const auctionId = Number(confirmBidBtn.dataset.aiConfirmBid);
+      const amount = Number(confirmBidBtn.dataset.amount);
+      placeBid(auctionId, amount);
+      return;
+    }
+    if (e.target.closest("[data-ai-export]")) {
+      exportCSV();
+      return;
+    }
+    if (e.target.closest("[data-ai-theme]")) {
+      state.darkMode = !state.darkMode;
+      saveJSON(STORAGE_KEYS.THEME, state.darkMode);
+      applyTheme();
+      showToast(`Switched to ${state.darkMode ? "Dark" : "Light"} mode.`, "info");
+    }
+  }
+
   function findLotFromText(text) {
     const q = text.toLowerCase();
     const idMatch = q.match(/#?(\d{3})/);
@@ -2490,7 +2579,14 @@
         if (found) return found;
       }
     }
-    return state.auctions.find((a) => q.includes(a.title.toLowerCase().split(" ")[0])) || null;
+    return (
+      state.auctions.find((a) =>
+        a.title
+          .toLowerCase()
+          .split(/\s+/)
+          .some((word) => word.length >= 4 && q.includes(word))
+      ) || null
+    );
   }
 
   function generateAIReply(rawQuery) {
@@ -2500,18 +2596,20 @@
     const upcoming = state.auctions.filter((a) => a.status === "upcoming");
     const ended = state.auctions.filter((a) => a.status === "ended");
 
-    // 1. Direct bid intent e.g. "bid 42000 on watch"
-    const bidAmountMatch = q.match(/(?:bid|offer|place)\s*(?:₹|rs\.?)?\s*(\d{3,8})/);
+    // 1. Direct bid intent e.g. "bid 42000 on watch" or "just placed $200000 on classic rangefinder film camera"
+    const bidAmountMatch = q.match(
+      /(?:just\s+placed|placed?|bid|offer)\s*(?:of\s*)?(?:₹|\$|rs\.?|inr)?\s*([\d,]{3,10})/i
+    );
     const matchedLot = findLotFromText(q);
     if (bidAmountMatch && matchedLot) {
-      const offer = Number(bidAmountMatch[1]);
+      const offer = Number(bidAmountMatch[1].replace(/,/g, ""));
       if (matchedLot.status !== "active") {
         return {
           text: `"${matchedLot.title}" is currently ${matchedLot.status}, so live bidding is not open yet.`,
           actions: [{ type: "goto", label: "Check Schedule", target: "schedule" }]
         };
       }
-      if (offer <= matchedLot.currentPrice) {
+      if (!Number.isFinite(offer) || offer <= matchedLot.currentPrice) {
         const suggested = matchedLot.currentPrice + 1000;
         return {
           text: `Your offer of ${formatINR(offer)} must exceed the current bid of ${formatINR(matchedLot.currentPrice)} on ${matchedLot.title}.`,
@@ -2521,7 +2619,7 @@
         };
       }
       return {
-        text: `Ready to place ${formatINR(offer)} on ${matchedLot.title} (currently ${formatINR(matchedLot.currentPrice)}). Click below to confirm!`,
+        text: `Got it! Click below to officially place ${formatINR(offer)} on "${matchedLot.title}" (current bid: ${formatINR(matchedLot.currentPrice)}).`,
         actions: [
           { type: "confirmBid", label: `Confirm ${formatINR(offer)} Bid`, auctionId: matchedLot.id, amount: offer },
           { type: "history", label: "View Bid History", auctionId: matchedLot.id }
@@ -2690,6 +2788,9 @@
     state.aiTyping = true;
     saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
     renderAiChat();
+    if (state.activePage === "chat" && state.filters.chatRoom === "ai-assistant") {
+      renderChat();
+    }
 
     setTimeout(() => {
       const reply = generateAIReply(clean);
@@ -2707,6 +2808,9 @@
       }
       saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
       renderAiChat();
+      if (state.activePage === "chat" && state.filters.chatRoom === "ai-assistant") {
+        renderChat();
+      }
     }, 320);
   }
 
@@ -2735,10 +2839,7 @@
     return `<div class="ai-actions">${btns}</div>`;
   }
 
-  function renderAiChat() {
-    const container = document.getElementById("aiChatMessages");
-    if (!container) return;
-
+  function renderAiMessageListHTML() {
     const msgsHTML = state.aiMessages
       .map((m) => {
         const bulletsHTML =
@@ -2761,7 +2862,13 @@
       ? `<div class="ai-typing"><i class="fas fa-circle-notch fa-spin"></i> AI is checking live lots...</div>`
       : "";
 
-    container.innerHTML = msgsHTML + typingHTML;
+    return msgsHTML + typingHTML;
+  }
+
+  function renderAiChat() {
+    const container = document.getElementById("aiChatMessages");
+    if (!container) return;
+    container.innerHTML = renderAiMessageListHTML();
     container.scrollTop = container.scrollHeight;
   }
 
