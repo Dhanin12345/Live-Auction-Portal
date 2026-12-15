@@ -27,23 +27,23 @@
       <nav class="navigation" id="sidebarNav">
         <a href="#dashboard" class="nav-link active" data-page="dashboard">
           <i class="fas fa-chart-pie"></i>
-          <span>Dashboard</span>
+          <span>Live Dashboard</span>
         </a>
         <a href="#live-auction" class="nav-link" data-page="live-auction">
           <i class="fas fa-gavel"></i>
-          <span>Live Auction</span>
+          <span>Live Auction Room</span>
         </a>
         <a href="#schedule" class="nav-link" data-page="schedule">
           <i class="fas fa-calendar-alt"></i>
-          <span>Schedule</span>
+          <span>Auction Schedule</span>
         </a>
         <a href="#register-bidder" class="nav-link" data-page="register-bidder">
           <i class="fas fa-user-plus"></i>
-          <span>Register Bidder</span>
+          <span>Bidder Registration</span>
         </a>
-        <a href="#my-bids" class="nav-link" data-page="my-bids">
+        <a href="#bidder-dashboard" class="nav-link" data-page="bidder-dashboard">
           <i class="fas fa-wallet"></i>
-          <span>My Bids</span>
+          <span>Bidder Dashboard</span>
         </a>
         <a href="#chat" class="nav-link" data-page="chat">
           <i class="fas fa-comments"></i>
@@ -51,7 +51,7 @@
         </a>
         <a href="#notifications" class="nav-link" data-page="notifications">
           <i class="fas fa-bell"></i>
-          <span>Notifications</span>
+          <span>Live Notifications</span>
           <span class="nav-badge" id="navNotificationBadge" hidden>0</span>
         </a>
         <a href="#admin" class="nav-link" data-page="admin">
@@ -59,8 +59,12 @@
           <span>Admin Panel</span>
         </a>
         <a href="#reports" class="nav-link" data-page="reports">
-          <i class="fas fa-chart-bar"></i>
+          <i class="fas fa-chart-line"></i>
           <span>Reports</span>
+        </a>
+        <a href="#login" class="nav-link" data-page="login">
+          <i class="fas fa-right-to-bracket"></i>
+          <span>Login / Register</span>
         </a>
       </nav>
 
@@ -307,16 +311,72 @@
         </div>
       </section>
 
-      <!-- 5. MY BIDS -->
-      <section id="my-bids" class="page" aria-labelledby="my-bids-heading">
+      <!-- 5. BIDDER DASHBOARD -->
+      <section id="bidder-dashboard" class="page" aria-labelledby="bidder-dashboard-heading">
         <div class="page-heading">
           <div>
-            <h1 id="my-bids-heading">My Bids</h1>
-            <p>Track your active positions, outbid alerts, and won auctions.</p>
+            <h1 id="bidder-dashboard-heading">My Bidder Dashboard</h1>
+            <p>Track your active live bids, won items, bid history, and unread alerts.</p>
+          </div>
+          <div class="heading-actions">
+            <button type="button" class="btn-primary" data-goto="live-auction">
+              <i class="fas fa-gavel"></i> Place New Bid
+            </button>
           </div>
         </div>
 
-        <div class="stats-grid stats-grid-compact" id="myBidsStats"></div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-gavel"></i></div>
+            <div>
+              <h3>My Total Bids</h3>
+              <h2 id="myTotalBids">0</h2>
+              <span class="stat-meta">All placed offers</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-trophy"></i></div>
+            <div>
+              <h3>Won Auctions</h3>
+              <h2 id="myWonAuctions">0</h2>
+              <span class="stat-meta">Completed wins</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div>
+              <h3>Active Leading</h3>
+              <h2 id="myActiveBids">0</h2>
+              <span class="stat-meta" id="myCommittedMeta">₹0 committed</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-bell"></i></div>
+            <div>
+              <h3>Notifications</h3>
+              <h2 id="myNotifications">0</h2>
+              <span class="stat-meta">Unread alerts</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-grid" style="margin-bottom: 22px;">
+          <div class="card">
+            <div class="section-header">
+              <h2><i class="fas fa-trophy"></i> My Winning &amp; Leading Auctions</h2>
+              <a href="#live-auction" class="text-link" data-goto="live-auction">Live Room <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div id="myWinningAuctions" class="winning-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-header">
+              <h2><i class="fas fa-bell"></i> Recent Notifications</h2>
+              <a href="#notifications" class="text-link" data-goto="notifications">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div id="bidderNotificationsList" class="activity-feed"></div>
+          </div>
+        </div>
 
         <div class="toolbar card">
           <div class="pill-tabs" id="myBidsFilterTabs">
@@ -329,18 +389,21 @@
         </div>
 
         <div class="table-container card">
+          <div class="section-header">
+            <h2>My Bid History</h2>
+          </div>
           <table>
             <thead>
               <tr>
                 <th>Auction Item</th>
                 <th>My Bid</th>
                 <th>Current Highest</th>
-                <th>Timestamp</th>
+                <th>Date</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody id="myBidsTable"></tbody>
+            <tbody id="bidderHistoryTable"></tbody>
           </table>
         </div>
       </section>
@@ -583,6 +646,82 @@
             </thead>
             <tbody id="reportTableBody"></tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- 10. LOGIN / REGISTER -->
+      <section id="login" class="page" aria-labelledby="login-heading">
+        <div class="page-heading">
+          <div>
+            <h1 id="login-heading">Login / Register</h1>
+            <p>Sign in to your LiveAuction account, switch demo bidders, or create a new account.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="stack-col">
+            <div class="card form-panel">
+              <h2><i class="fas fa-right-to-bracket"></i> Welcome Back</h2>
+              <p class="form-subtitle">Log in with your registered bidder email address.</p>
+
+              <form id="separateLoginForm" novalidate>
+                <div class="form-group">
+                  <label for="separateLoginEmail">Email Address <span class="required">*</span></label>
+                  <input type="email" id="separateLoginEmail" placeholder="e.g. aarav@liveauction.in" required>
+                </div>
+
+                <div class="form-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="submit" class="btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                  </button>
+                  <button type="button" id="separateLogoutBtn" class="btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                  </button>
+                </div>
+              </form>
+              <div id="separateLoginMessage" class="inline-alert" aria-live="polite"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <h3><i class="fas fa-users"></i> Quick Demo Accounts</h3>
+              </div>
+              <p class="form-subtitle">One-click login for testing competing bids.</p>
+              <div id="loginQuickBiddersList" class="bidder-list"></div>
+            </div>
+          </div>
+
+          <div class="card form-panel">
+            <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+            <p class="form-subtitle">New to LiveAuction? Create your bidder profile in seconds.</p>
+
+            <form id="separateRegisterForm" novalidate>
+              <div class="form-group">
+                <label for="separateRegisterName">Full Name <span class="required">*</span></label>
+                <input type="text" id="separateRegisterName" placeholder="Enter full name" minlength="2" maxlength="60" required>
+              </div>
+
+              <div class="form-group">
+                <label for="separateRegisterEmail">Email Address <span class="required">*</span></label>
+                <input type="email" id="separateRegisterEmail" placeholder="Enter email" required>
+              </div>
+
+              <div class="form-group">
+                <label for="separateRegisterPhone">Phone Number (10 digits) <span class="required">*</span></label>
+                <input type="tel" id="separateRegisterPhone" pattern="[0-9]{10}" maxlength="10" placeholder="Enter 10-digit phone number" required>
+              </div>
+
+              <div class="form-group">
+                <label for="separateRegisterCity">City / Location</label>
+                <input type="text" id="separateRegisterCity" placeholder="e.g. Mumbai" maxlength="50">
+              </div>
+
+              <button type="submit" class="btn-primary">
+                <i class="fas fa-check-circle"></i> Create Account
+              </button>
+            </form>
+            <div id="separateRegisterMessage" class="inline-alert" aria-live="polite"></div>
+          </div>
         </div>
       </section>
 

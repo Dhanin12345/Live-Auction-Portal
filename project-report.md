@@ -10,7 +10,7 @@ LiveAuction is an interactive online auction portal designed to demonstrate real
 
 ## 2. Architecture & Design System
 
-- **Single-Page Architecture:** Nine functional modules (`#dashboard`, `#live-auction`, `#schedule`, `#register-bidder`, `#my-bids`, `#chat`, `#notifications`, `#admin`, `#reports`) controlled via hash-aware JavaScript routing.
+- **Single-Page Architecture:** Ten functional modules (`#dashboard`, `#live-auction`, `#schedule`, `#register-bidder`, `#bidder-dashboard`, `#chat`, `#notifications`, `#admin`, `#reports`, `#login`) controlled via hash-aware JavaScript routing.
 - **Visual Theme:** High-contrast red (`#DC2626`) and white (`#FFFFFF`) palette with soft red (`#FEE2E2`) accents and a persisted dark mode theme (`body.dark-mode`).
 - **Responsive Layout:** Desktop fixed sidebar (`260px`), collapsible tablet/mobile drawer with backdrop overlay, fluid multi-column grids, and horizontally scrollable data tables.
 
@@ -24,4 +24,4 @@ LiveAuction is an interactive online auction portal designed to demonstrate real
 
 ## 4. Verification Summary
 
-All nine navigation views, bidder registration/login validation, quick/custom bidding, countdown expiration, dark mode persistence, admin controls, mobile drawer responsiveness, and CSV download were verified in-browser against a local static server.
+All ten navigation views, DOM element bindings, local asset paths, syntax checks, and initialization logic were verified via automated checks.

@@ -21,26 +21,29 @@ Live Auction Portal/
 │   ├── icons/
 │   │   └── favicon.svg
 │   └── images/
-│       ├── antique-vase.svg
-│       ├── classic-car.svg
-│       ├── diamond-ring.svg
-│       ├── luxury-watch.svg
-│       ├── original-artwork.svg
-│       └── vintage-camera.svg
+│       ├── antique-vase.jpg
+│       ├── classic-car.jpg
+│       ├── diamond-ring.jpg
+│       ├── luxury-watch.jpg
+│       ├── original-artwork.jpg
+│       ├── vintage-camera.jpg
+│       ├── vintage-guitar.jpg
+│       └── vintage-turntable.jpg
 └── screenshots/
 ```
 
-## Implemented Modules (9 Views)
+## Implemented Modules (10 Pages)
 
-1. **Dashboard** — Live KPI counters, featured active auctions, and real-time bidding activity feed.
-2. **Live Auction Room** — Search and category/status filtering, live countdown timers, quick-bid increments (`+₹500`, `+₹1,000`, `+₹5,000`), custom bid validation, bid history modal, and toggleable simulated auto-bidders.
-3. **Auction Schedule** — Status tabs (`All`, `Live Now`, `Upcoming`, `Completed`), search filtering, and reminder notifications.
-4. **Bidder Registration & Account** — Full form validation (name, email, 10-digit phone), simulated login by email, one-click demo account switching, and sign-out.
-5. **My Bids** — Personal bid KPIs, status filters (`Winning`, `Outbid`, `Won`, `Lost`), and quick re-bid links.
-6. **Live Chat** — Multi-room chat selector (General Lounge + per-lot rooms), quick message chips, and simulated participant activity.
-7. **Notifications** — Unread badge sync, category filters (`Outbid`, `Winning`, `System`), per-item read toggle, mark all read, and clear all.
-8. **Admin Panel** — Create new auction lots, Start/Stop auctions, Extend countdowns (`+5m`), Announce winners, Delete lots with confirmation dialog, and Reset demo data.
-9. **Reports & Analytics** — Valuation metrics, visual bar chart, category breakdown, performance table, and RFC 4180 CSV export.
+1. **Live Dashboard** (`#dashboard`) — Live KPI counters, featured active auctions, and real-time bidding activity feed.
+2. **Live Auction Room** (`#live-auction`) — Search and category/status filtering, live countdown timers, quick-bid increments (`+₹500`, `+₹1,000`, `+₹5,000`), custom bid validation, bid history modal, and toggleable simulated auto-bidders.
+3. **Auction Schedule** (`#schedule`) — Status tabs (`All`, `Live Now`, `Upcoming`, `Completed`), search filtering, and reminder notifications.
+4. **Bidder Registration** (`#register-bidder`) — New bidder registration with form validation (name, email, 10-digit phone) and registered bidder directory.
+5. **Bidder Dashboard** (`#bidder-dashboard`) — Personal KPIs (`My Total Bids`, `Won Auctions`, `Active Leading`, `Notifications`), winning/leading cards, recent alerts, and filterable bid history table.
+6. **Live Chat** (`#chat`) — Multi-room chat selector (General Lounge, per-lot rooms, and AI Auction Assistant), quick message chips, and floating AI Chat widget.
+7. **Live Notifications** (`#notifications`) — Unread badge sync, category filters (`Outbid`, `Winning`, `System`), per-item read toggle, mark all read, and clear all.
+8. **Admin Panel** (`#admin`) — Create and edit auction lots with custom image upload/URL, Start/Stop auctions, Extend countdowns (`+5m`), Announce winners, Delete lots, and Reset demo data.
+9. **Reports** (`#reports`) — Valuation metrics, visual bar chart, category breakdown, performance table, and RFC 4180 CSV export.
+10. **Login / Register** (`#login`) — Dedicated account login, demo quick-switch accounts, registration form, and logout.
 
 ## Running Locally
 

@@ -34,19 +34,19 @@
       subtitle: "Upcoming, active, and completed auction events"
     },
     "register-bidder": {
-      title: "Bidder Account",
-      subtitle: "Register a new bidder or switch active accounts"
+      title: "Bidder Registration",
+      subtitle: "Register a new bidder account or switch active profiles"
     },
-    "my-bids": {
-      title: "My Bids",
-      subtitle: "Track winning bids, outbid items, and final outcomes"
+    "bidder-dashboard": {
+      title: "Bidder Dashboard",
+      subtitle: "My live bids, won auctions, bid history, and alerts"
     },
     chat: {
       title: "Live Auction Chat",
-      subtitle: "Interact with bidders and auctioneers in real time"
+      subtitle: "Interact with bidders, auctioneers, and LiveAuction AI"
     },
     notifications: {
-      title: "Notifications",
+      title: "Live Notifications",
       subtitle: "Outbid alerts, confirmations, and winner announcements"
     },
     admin: {
@@ -56,6 +56,10 @@
     reports: {
       title: "Reports & Analytics",
       subtitle: "Bidding statistics, valuation breakdown, and CSV export"
+    },
+    login: {
+      title: "Login / Register",
+      subtitle: "Access or create your LiveAuction bidder account"
     }
   };
 
@@ -830,7 +834,7 @@
     persistAll();
     if (state.activePage === "dashboard") renderDashboard();
     if (state.activePage === "live-auction") renderLiveAuctions();
-    if (state.activePage === "my-bids") renderMyBids();
+    if (state.activePage === "bidder-dashboard") renderBidderDashboard();
     if (state.activePage === "chat") renderChat();
     if (state.activePage === "reports") renderReports();
   }
@@ -1113,48 +1117,93 @@
       }
     }
 
-    const listEl = document.getElementById("registeredBiddersList");
-    if (listEl) {
-      if (state.bidders.length === 0) {
-        listEl.innerHTML = `<p class="stat-meta">No registered bidders yet.</p>`;
-      } else {
-        listEl.innerHTML = state.bidders
-          .map((b) => {
-            const isActive = state.currentUser && state.currentUser.email === b.email;
-            return `
-              <div class="bidder-row">
-                <div>
-                  <strong>${escapeHTML(b.name)}</strong>
-                  <div class="stat-meta">${escapeHTML(b.email)} &bull; ${escapeHTML(b.city || "India")}</div>
-                </div>
-                ${
-                  isActive
-                    ? `<span class="badge badge-active">Signed In</span>`
-                    : `<button type="button" class="btn-outline btn-sm" data-switch-bidder="${escapeHTML(b.email)}">Sign In</button>`
-                }
-              </div>
-            `;
-          })
-          .join("");
-      }
-    }
+    renderBidderSwitcherList("registeredBiddersList");
   }
 
-  function renderMyBids() {
-    const statsEl = document.getElementById("myBidsStats");
-    const tbody = document.getElementById("myBidsTable");
-    if (!tbody || !statsEl) return;
+  function renderBidderSwitcherList(elementId) {
+    const listEl = document.getElementById(elementId);
+    if (!listEl) return;
+    if (state.bidders.length === 0) {
+      listEl.innerHTML = `<p class="stat-meta">No registered bidders yet.</p>`;
+      return;
+    }
+    listEl.innerHTML = state.bidders
+      .map((b) => {
+        const isActive = state.currentUser && state.currentUser.email === b.email;
+        return `
+          <div class="bidder-row">
+            <div>
+              <strong>${escapeHTML(b.name)}</strong>
+              <div class="stat-meta">${escapeHTML(b.email)} &bull; ${escapeHTML(b.city || "India")}</div>
+            </div>
+            ${
+              isActive
+                ? `<span class="badge badge-active">Signed In</span>`
+                : `<button type="button" class="btn-outline btn-sm" data-switch-bidder="${escapeHTML(b.email)}">Sign In</button>`
+            }
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderLoginPage() {
+    renderBidderSwitcherList("loginQuickBiddersList");
+  }
+
+  function renderBidderDashboard() {
+    const totalEl = document.getElementById("myTotalBids");
+    const wonEl = document.getElementById("myWonAuctions");
+    const activeEl = document.getElementById("myActiveBids");
+    const notifEl = document.getElementById("myNotifications");
+    const committedMeta = document.getElementById("myCommittedMeta");
+    const winningBox = document.getElementById("myWinningAuctions");
+    const notifList = document.getElementById("bidderNotificationsList");
+    const tbody = document.getElementById("bidderHistoryTable");
+    if (!tbody || !totalEl || !wonEl || !activeEl || !notifEl) return;
+
+    const unreadAlerts = state.notifications.filter((n) => !n.read);
+    notifEl.textContent = String(unreadAlerts.length);
+
+    if (notifList) {
+      const recentAlerts = state.notifications.slice(0, 5);
+      notifList.innerHTML = recentAlerts.length
+        ? recentAlerts
+            .map(
+              (n) => `
+              <div class="activity-item">
+                <div class="activity-icon"><i class="fas fa-bell"></i></div>
+                <div>
+                  <div>${escapeHTML(n.message)}</div>
+                  <span class="activity-time">${escapeHTML(n.timestamp)}</span>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<p class="stat-meta">No recent notifications.</p>`;
+    }
 
     if (!state.currentUser) {
-      statsEl.innerHTML = "";
+      totalEl.textContent = "0";
+      wonEl.textContent = "0";
+      activeEl.textContent = "0";
+      if (committedMeta) committedMeta.textContent = "₹0 committed";
+      if (winningBox) {
+        winningBox.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-user-lock"></i>
+            <h3>Sign in to view your Bidder Dashboard</h3>
+            <p>Log in or register a bidder account to track your winning bids.</p>
+            <button type="button" class="btn-primary" style="margin-top:12px;" data-goto="login">Go to Login / Register</button>
+          </div>
+        `;
+      }
       tbody.innerHTML = `
         <tr>
           <td colspan="6">
             <div class="empty-state">
-              <i class="fas fa-user-lock"></i>
-              <h3>Sign in to view your bids</h3>
-              <p>Register or pick an account in Register Bidder to track your bids.</p>
-              <button type="button" class="btn-primary" style="margin-top:12px;" data-goto="register-bidder">Go to Bidder Account</button>
+              <p>Login required to display your personal bid history.</p>
             </div>
           </td>
         </tr>
@@ -1163,30 +1212,44 @@
     }
 
     const userBids = state.bids.filter((b) => b.bidderEmail === state.currentUser.email);
-    const winningCount = userBids.filter((b) => b.status === "winning" || b.status === "won").length;
-    const outbidCount = userBids.filter((b) => b.status === "outbid").length;
+    const wonBids = userBids.filter((b) => b.status === "won");
+    const activeLeadingBids = userBids.filter(
+      (b) =>
+        b.status === "winning" &&
+        state.auctions.some((a) => a.id === b.auctionId && a.status === "active")
+    );
     const totalCommitted = userBids
       .filter((b) => b.status === "winning" || b.status === "won")
       .reduce((sum, b) => sum + b.amount, 0);
 
-    statsEl.innerHTML = `
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-gavel"></i></div>
-        <div><h3>Total My Bids</h3><h2>${userBids.length}</h2></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-crown"></i></div>
-        <div><h3>Winning / Won</h3><h2>${winningCount}</h2></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-exclamation-circle"></i></div>
-        <div><h3>Outbid</h3><h2>${outbidCount}</h2></div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon"><i class="fas fa-rupee-sign"></i></div>
-        <div><h3>Active Commitment</h3><h2>${formatINR(totalCommitted)}</h2></div>
-      </div>
-    `;
+    totalEl.textContent = String(userBids.length);
+    wonEl.textContent = String(wonBids.length);
+    activeEl.textContent = String(activeLeadingBids.length);
+    if (committedMeta) committedMeta.textContent = `${formatINR(totalCommitted)} committed`;
+
+    if (winningBox) {
+      const highlighted = [...wonBids, ...activeLeadingBids];
+      winningBox.innerHTML = highlighted.length
+        ? highlighted
+            .map((b) => {
+              const auction = state.auctions.find((a) => a.id === b.auctionId);
+              const thumb = resolveSafeImage(auction?.image);
+              return `
+                <div class="winning-item-card">
+                  <div class="table-item-cell">
+                    <img class="table-thumb" src="${escapeHTML(thumb)}" alt="${escapeHTML(b.auctionTitle)}">
+                    <div>
+                      <strong>${escapeHTML(b.auctionTitle)}</strong>
+                      <div class="stat-meta">Your Bid: ${formatINR(b.amount)}</div>
+                    </div>
+                  </div>
+                  <span class="badge ${getStatusBadgeClass(b.status)}">${escapeHTML(b.status)}</span>
+                </div>
+              `;
+            })
+            .join("")
+        : `<div class="empty-state"><i class="fas fa-trophy"></i><p>No won or leading auctions yet.</p></div>`;
+    }
 
     const filter = state.filters.myBidsStatus;
     const visibleBids = userBids.filter((b) => filter === "all" || b.status === filter);
@@ -1534,11 +1597,12 @@
       case "live-auction": renderLiveAuctions(); break;
       case "schedule": renderSchedule(); break;
       case "register-bidder": renderRegistration(); break;
-      case "my-bids": renderMyBids(); break;
+      case "bidder-dashboard": renderBidderDashboard(); break;
       case "chat": renderChat(); break;
       case "notifications": renderNotifications(); break;
       case "admin": renderAdmin(); break;
       case "reports": renderReports(); break;
+      case "login": renderLoginPage(); break;
       default: renderDashboard();
     }
   }
@@ -2016,7 +2080,7 @@
     });
 
     document.getElementById("profileChip")?.addEventListener("click", () => {
-      navigateTo("register-bidder");
+      navigateTo(state.currentUser ? "bidder-dashboard" : "login");
     });
 
     // Live Auction Filters
@@ -2049,15 +2113,53 @@
       renderSchedule();
     });
 
-    // Registration Form
+    // Shared Registration & Login Helpers
+    const handleBidderRegistration = ({ name, email, phone, city }) => {
+      if (name.length < 2) return { ok: false, field: "name", message: "Please enter at least 2 characters." };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { ok: false, field: "email", message: "Please enter a valid email address." };
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        return { ok: false, field: "phone", message: "Phone number must be exactly 10 digits." };
+      }
+      if (state.bidders.some((b) => b.email === email)) {
+        return { ok: false, field: "email", message: "This email is already registered. Please sign in instead." };
+      }
+      const newBidder = {
+        id: Date.now(),
+        name,
+        email,
+        phone,
+        city: city || "India",
+        joinedAt: new Date().toLocaleString()
+      };
+      state.bidders.unshift(newBidder);
+      state.currentUser = newBidder;
+      addNotification("system", `Welcome ${name}! Your bidder account is verified and signed in.`);
+      persistAll();
+      renderAll();
+      showToast(`Registered & signed in as ${name}`, "success");
+      return { ok: true, bidder: newBidder };
+    };
+
+    const handleBidderLogin = (email) => {
+      const cleanEmail = email.trim().toLowerCase();
+      const found = state.bidders.find((b) => b.email === cleanEmail);
+      if (!found) {
+        showToast("No registered bidder found with that email.", "error");
+        return null;
+      }
+      state.currentUser = found;
+      saveJSON(STORAGE_KEYS.CURRENT_USER, state.currentUser);
+      renderAll();
+      showToast(`Welcome back, ${found.name}!`, "success");
+      return found;
+    };
+
+    // Registration Form (#register-bidder)
     document.getElementById("registrationForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const nameInput = document.getElementById("bidderName");
-      const emailInput = document.getElementById("bidderEmail");
-      const phoneInput = document.getElementById("bidderPhone");
-      const cityInput = document.getElementById("bidderCity");
       const msgEl = document.getElementById("registrationMessage");
-
       const errName = document.getElementById("errorBidderName");
       const errEmail = document.getElementById("errorBidderEmail");
       const errPhone = document.getElementById("errorBidderPhone");
@@ -2067,70 +2169,84 @@
       msgEl.className = "inline-alert";
       msgEl.textContent = "";
 
-      const name = nameInput.value.trim();
-      const email = emailInput.value.trim().toLowerCase();
-      const phone = phoneInput.value.trim();
-      const city = cityInput.value.trim();
+      const res = handleBidderRegistration({
+        name: document.getElementById("bidderName").value.trim(),
+        email: document.getElementById("bidderEmail").value.trim().toLowerCase(),
+        phone: document.getElementById("bidderPhone").value.trim(),
+        city: document.getElementById("bidderCity").value.trim()
+      });
 
-      let valid = true;
-      if (name.length < 2) {
-        errName.textContent = "Please enter at least 2 characters.";
-        valid = false;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        errEmail.textContent = "Please enter a valid email address.";
-        valid = false;
-      }
-      if (!/^[0-9]{10}$/.test(phone)) {
-        errPhone.textContent = "Phone number must be exactly 10 digits.";
-        valid = false;
-      }
-      if (!valid) return;
-
-      const existing = state.bidders.find((b) => b.email === email);
-      if (existing) {
-        errEmail.textContent = "This email is already registered. Use Quick Switch to sign in.";
+      if (!res.ok) {
+        if (res.field === "name") errName.textContent = res.message;
+        if (res.field === "email") errEmail.textContent = res.message;
+        if (res.field === "phone") errPhone.textContent = res.message;
         return;
       }
-
-      const newBidder = {
-        id: Date.now(),
-        name,
-        email,
-        phone,
-        city: city || "India",
-        joinedAt: new Date().toLocaleString()
-      };
-
-      state.bidders.unshift(newBidder);
-      state.currentUser = newBidder;
-      addNotification("system", `Welcome ${name}! Your bidder account is verified and signed in.`);
-      persistAll();
       e.target.reset();
-
       msgEl.className = "inline-alert success";
-      msgEl.textContent = `Account created and signed in as ${name}!`;
-      renderAll();
-      showToast(`Registered & signed in as ${name}`, "success");
+      msgEl.textContent = `Account created and signed in as ${res.bidder.name}!`;
     });
 
-    // Login Form
+    // Quick Login Form (#register-bidder)
     document.getElementById("loginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-      const found = state.bidders.find((b) => b.email === email);
-      if (!found) {
-        showToast("No registered bidder found with that email.", "error");
-        return;
+      if (handleBidderLogin(document.getElementById("loginEmail").value)) {
+        e.target.reset();
       }
-      state.currentUser = found;
-      saveJSON(STORAGE_KEYS.CURRENT_USER, state.currentUser);
-      e.target.reset();
-      renderAll();
-      showToast(`Welcome back, ${found.name}!`, "success");
     });
 
-    // My Bids Filter
+    // Separate Login / Register Page Forms (#login)
+    document.getElementById("separateLoginForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("separateLoginMessage");
+      const found = handleBidderLogin(document.getElementById("separateLoginEmail").value);
+      if (!msgEl) return;
+      if (found) {
+        e.target.reset();
+        msgEl.className = "inline-alert success";
+        msgEl.textContent = `Signed in as ${found.name}!`;
+      } else {
+        msgEl.className = "inline-alert error";
+        msgEl.textContent = "Account not found. Please create an account on the right.";
+      }
+    });
+
+    document.getElementById("separateLogoutBtn")?.addEventListener("click", () => {
+      state.currentUser = null;
+      saveJSON(STORAGE_KEYS.CURRENT_USER, null);
+      renderAll();
+      const msgEl = document.getElementById("separateLoginMessage");
+      if (msgEl) {
+        msgEl.className = "inline-alert success";
+        msgEl.textContent = "Logged out to Guest mode.";
+      }
+      showToast("Signed out to Guest mode.", "info");
+    });
+
+    document.getElementById("separateRegisterForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("separateRegisterMessage");
+      msgEl.className = "inline-alert";
+      msgEl.textContent = "";
+
+      const res = handleBidderRegistration({
+        name: document.getElementById("separateRegisterName").value.trim(),
+        email: document.getElementById("separateRegisterEmail").value.trim().toLowerCase(),
+        phone: document.getElementById("separateRegisterPhone").value.trim(),
+        city: document.getElementById("separateRegisterCity").value.trim()
+      });
+
+      if (!res.ok) {
+        msgEl.className = "inline-alert error";
+        msgEl.textContent = res.message;
+        return;
+      }
+      e.target.reset();
+      msgEl.className = "inline-alert success";
+      msgEl.textContent = `Account created and signed in as ${res.bidder.name}!`;
+    });
+
+    // Bidder Dashboard Bid History Filter
     document.getElementById("myBidsFilterTabs")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-bid-status]");
       if (!btn) return;
@@ -2138,7 +2254,7 @@
       document.querySelectorAll("#myBidsFilterTabs .pill-tab").forEach((b) => {
         b.classList.toggle("active", b === btn);
       });
-      renderMyBids();
+      renderBidderDashboard();
     });
 
     // Chat Controls
@@ -2711,7 +2827,7 @@
           `Outbid Alerts: ${outbid.length}`
         ],
         actions: [
-          { type: "goto", label: "Open My Bids", target: "my-bids" },
+          { type: "goto", label: "Open Bidder Dashboard", target: "bidder-dashboard" },
           { type: "goto", label: "Live Auction Room", target: "live-auction" }
         ]
       };

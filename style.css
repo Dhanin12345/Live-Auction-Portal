@@ -1366,6 +1366,25 @@ tbody tr:hover {
   margin-bottom: 14px;
 }
 
+.winning-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.winning-item-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
 /* REPORTS CHARTS */
 .reports-grid {
   margin-bottom: 22px;
