@@ -192,6 +192,14 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom: 22px;">
+          <div class="section-header">
+            <h2><i class="fas fa-heart" style="color: var(--red);"></i> Saved Watchlist</h2>
+            <a href="#live-auction" class="text-link" data-goto="live-auction">Browse Lots <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div id="bidderWatchlist" class="winning-list"></div>
+        </div>
+
         <div class="toolbar card">
           <div class="search-box">
             <i class="fas fa-search"></i>
@@ -215,6 +223,16 @@
               <option value="upcoming">Upcoming</option>
               <option value="ended">Ended</option>
             </select>
+            <select id="auctionSort" aria-label="Sort auctions">
+              <option value="default">Sort: Featured</option>
+              <option value="ending-soon">Ending Soonest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="most-bids">Most Bids</option>
+            </select>
+            <button type="button" id="watchlistOnlyBtn" class="pill-tab" aria-pressed="false">
+              <i class="fas fa-heart"></i> Watchlist
+            </button>
           </div>
         </div>
 
@@ -228,6 +246,14 @@
             <h1 id="schedule-heading">Auction Schedule</h1>
             <p>Browse upcoming, live, and completed auction events.</p>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 22px;">
+          <div class="section-header">
+            <h2><i class="fas fa-heart" style="color: var(--red);"></i> Saved Watchlist</h2>
+            <a href="#live-auction" class="text-link" data-goto="live-auction">Browse Lots <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div id="bidderWatchlist" class="winning-list"></div>
         </div>
 
         <div class="toolbar card">
@@ -378,6 +404,14 @@
           </div>
         </div>
 
+        <div class="card" style="margin-bottom: 22px;">
+          <div class="section-header">
+            <h2><i class="fas fa-heart" style="color: var(--red);"></i> Saved Watchlist</h2>
+            <a href="#live-auction" class="text-link" data-goto="live-auction">Browse Lots <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div id="bidderWatchlist" class="winning-list"></div>
+        </div>
+
         <div class="toolbar card">
           <div class="pill-tabs" id="myBidsFilterTabs">
             <button type="button" class="pill-tab active" data-bid-status="all">All Bids</button>
@@ -474,6 +508,14 @@
               <i class="fas fa-trash-alt"></i> Clear All
             </button>
           </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 22px;">
+          <div class="section-header">
+            <h2><i class="fas fa-heart" style="color: var(--red);"></i> Saved Watchlist</h2>
+            <a href="#live-auction" class="text-link" data-goto="live-auction">Browse Lots <i class="fas fa-arrow-right"></i></a>
+          </div>
+          <div id="bidderWatchlist" class="winning-list"></div>
         </div>
 
         <div class="toolbar card">
@@ -585,9 +627,15 @@
           </div>
 
           <div class="card">
-            <div class="section-header">
+            <div class="section-header" style="flex-wrap: wrap;">
               <h2><i class="fas fa-sliders-h"></i> Manage Auctions</h2>
-              <span class="stat-meta" id="adminAuctionCount">0 auctions</span>
+              <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div class="search-box" style="min-width:220px;">
+                  <i class="fas fa-search"></i>
+                  <input type="search" id="adminSearch" placeholder="Filter lots..." aria-label="Filter admin auctions">
+                </div>
+                <span class="stat-meta" id="adminAuctionCount">0 auctions</span>
+              </div>
             </div>
             <div id="adminContainer" class="table-container"></div>
           </div>
@@ -602,6 +650,9 @@
             <p>Inspect revenue metrics, auction performance, and export CSV datasets.</p>
           </div>
           <div class="heading-actions">
+            <button type="button" id="exportJsonBtn" class="btn-outline">
+              <i class="fas fa-file-code"></i> Export JSON
+            </button>
             <button type="button" id="exportCsvBtn" class="btn-primary">
               <i class="fas fa-download"></i> Export CSV Report
             </button>

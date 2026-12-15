@@ -9,6 +9,7 @@
     NOTIFICATIONS: "liveAuction_notifications_v3",
     CHAT: "liveAuction_chat_v3",
     AI_CHAT: "liveAuction_aiChat_v3",
+    WATCHLIST: "liveAuction_watchlist_v3",
     THEME: "liveAuction_darkMode_v3",
     AUTOBID: "liveAuction_autoBid_v3"
   };
@@ -439,6 +440,7 @@
     notifications: loadJSON(STORAGE_KEYS.NOTIFICATIONS, createSeedNotifications),
     chatMessages: loadJSON(STORAGE_KEYS.CHAT, createSeedChat),
     aiMessages: loadJSON(STORAGE_KEYS.AI_CHAT, createSeedAiChat),
+    watchlist: loadJSON(STORAGE_KEYS.WATCHLIST, () => []),
     darkMode: loadJSON(STORAGE_KEYS.THEME, () => false),
     autoBiddersEnabled: loadJSON(STORAGE_KEYS.AUTOBID, () => true),
     aiTyping: false,
@@ -447,10 +449,13 @@
       auctionSearch: "",
       auctionCategory: "all",
       auctionStatus: "all",
+      auctionSort: "default",
+      watchlistOnly: false,
       scheduleStatus: "all",
       scheduleSearch: "",
       myBidsStatus: "all",
       notificationFilter: "all",
+      adminSearch: "",
       chatRoom: "general"
     }
   };
@@ -463,6 +468,7 @@
     saveJSON(STORAGE_KEYS.NOTIFICATIONS, state.notifications);
     saveJSON(STORAGE_KEYS.CHAT, state.chatMessages);
     saveJSON(STORAGE_KEYS.AI_CHAT, state.aiMessages);
+    saveJSON(STORAGE_KEYS.WATCHLIST, state.watchlist);
   }
 
   // Formatting & Sanitization Helpers
@@ -569,7 +575,13 @@
     });
 
     document.querySelectorAll("#sidebarNav .nav-link").forEach((link) => {
-      link.classList.toggle("active", link.dataset.page === targetPage);
+      const isCurrent = link.dataset.page === targetPage;
+      link.classList.toggle("active", isCurrent);
+      if (isCurrent) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
     });
 
     const meta = PAGE_META[targetPage];
@@ -717,8 +729,8 @@
     const inputEl = document.getElementById(`bid-input-${auction.id}`);
     const amount = explicitAmount !== null ? Number(explicitAmount) : Number(inputEl?.value);
 
-    if (!Number.isFinite(amount) || amount <= auction.currentPrice) {
-      showToast(`Enter a bid higher than ${formatINR(auction.currentPrice)}.`, "error");
+    if (!Number.isSafeInteger(amount) || amount <= auction.currentPrice) {
+      showToast(`Enter a whole-number bid higher than ${formatINR(auction.currentPrice)}.`, "error");
       inputEl?.focus();
       return;
     }
@@ -846,6 +858,7 @@
     const isUrgent = isActive && remaining < 60000;
     const isUserWinning =
       state.currentUser && auction.highestBidderEmail === state.currentUser.email;
+    const isSaved = state.watchlist.includes(auction.id);
 
     return `
       <article class="auction-card" data-auction-id="${auction.id}">
@@ -853,6 +866,16 @@
           <img src="${escapeHTML(resolveSafeImage(auction.image))}" alt="${escapeHTML(auction.title)}" loading="lazy">
           <span class="auction-category-tag">${escapeHTML(auction.category)}</span>
           <span class="badge ${getStatusBadgeClass(auction.status)} auction-status-tag">${escapeHTML(auction.status)}</span>
+          <button
+            type="button"
+            class="watchlist-btn ${isSaved ? "saved" : ""}"
+            data-toggle-watchlist="${auction.id}"
+            aria-pressed="${isSaved}"
+            aria-label="${isSaved ? "Remove from watchlist" : "Save to watchlist"}"
+            title="${isSaved ? "Saved in Watchlist" : "Save to Watchlist"}"
+          >
+            <i class="${isSaved ? "fas" : "far"} fa-heart"></i>
+          </button>
         </div>
         <div class="auction-body">
           <h3 class="auction-title">${escapeHTML(auction.title)}</h3>
@@ -983,6 +1006,8 @@
     const query = state.filters.auctionSearch.trim().toLowerCase();
     const cat = state.filters.auctionCategory;
     const status = state.filters.auctionStatus;
+    const sortBy = state.filters.auctionSort;
+    const watchlistOnly = state.filters.watchlistOnly;
 
     const filtered = state.auctions.filter((a) => {
       const matchesQuery =
@@ -992,21 +1017,37 @@
         a.category.toLowerCase().includes(query);
       const matchesCat = cat === "all" || a.category === cat;
       const matchesStatus = status === "all" || a.status === status;
-      return matchesQuery && matchesCat && matchesStatus;
+      const matchesWatchlist = !watchlistOnly || state.watchlist.includes(a.id);
+      return matchesQuery && matchesCat && matchesStatus && matchesWatchlist;
     });
 
-    if (filtered.length === 0) {
+    const sorted = [...filtered];
+    if (sortBy === "ending-soon") {
+      sorted.sort((a, b) => {
+        if (a.status === "ended" && b.status !== "ended") return 1;
+        if (b.status === "ended" && a.status !== "ended") return -1;
+        return a.endTime - b.endTime;
+      });
+    } else if (sortBy === "price-asc") {
+      sorted.sort((a, b) => a.currentPrice - b.currentPrice);
+    } else if (sortBy === "price-desc") {
+      sorted.sort((a, b) => b.currentPrice - a.currentPrice);
+    } else if (sortBy === "most-bids") {
+      sorted.sort((a, b) => b.bidsCount - a.bidsCount);
+    }
+
+    if (sorted.length === 0) {
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <i class="fas fa-search"></i>
           <h3>No matching auctions found</h3>
-          <p>Try clearing your search query or switching category filters.</p>
+          <p>Try clearing your search query, category filter, or watchlist toggle.</p>
         </div>
       `;
       return;
     }
 
-    container.innerHTML = filtered.map((a) => buildAuctionCardHTML(a, false)).join("");
+    container.innerHTML = sorted.map((a) => buildAuctionCardHTML(a, false)).join("");
   }
 
   function renderSchedule() {
@@ -1164,6 +1205,34 @@
 
     const unreadAlerts = state.notifications.filter((n) => !n.read);
     notifEl.textContent = String(unreadAlerts.length);
+
+    const watchlistEl = document.getElementById("bidderWatchlist");
+    if (watchlistEl) {
+      const savedLots = state.auctions.filter((a) => state.watchlist.includes(a.id));
+      watchlistEl.innerHTML = savedLots.length
+        ? savedLots
+            .map(
+              (a) => `
+              <div class="winning-item-card">
+                <div class="table-item-cell">
+                  <img class="table-thumb" src="${escapeHTML(resolveSafeImage(a.image))}" alt="${escapeHTML(a.title)}">
+                  <div>
+                    <strong>${escapeHTML(a.title)}</strong>
+                    <div class="stat-meta">${formatINR(a.currentPrice)} &bull; ${escapeHTML(a.status)}</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button type="button" class="btn-outline btn-sm" data-goto="live-auction">Open</button>
+                  <button type="button" class="btn-danger" data-toggle-watchlist="${a.id}" aria-label="Remove ${escapeHTML(a.title)} from watchlist">
+                    <i class="fas fa-times"></i>
+                  </button>
+                </div>
+              </div>
+            `
+            )
+            .join("")
+        : `<div class="empty-state"><i class="far fa-heart"></i><p>No saved lots yet. Click the heart icon on any auction card to save it.</p></div>`;
+    }
 
     if (notifList) {
       const recentAlerts = state.notifications.slice(0, 5);
@@ -1422,9 +1491,18 @@
   }
 
   function renderAdmin() {
+    const query = state.filters.adminSearch.trim().toLowerCase();
+    const visibleAuctions = state.auctions.filter(
+      (a) =>
+        !query ||
+        a.title.toLowerCase().includes(query) ||
+        a.category.toLowerCase().includes(query) ||
+        a.status.toLowerCase().includes(query)
+    );
+
     const countEl = document.getElementById("adminAuctionCount");
     if (countEl) {
-      countEl.textContent = `${state.auctions.length} auctions`;
+      countEl.textContent = `${visibleAuctions.length} of ${state.auctions.length} auctions`;
     }
 
     const container = document.getElementById("adminContainer");
@@ -1444,7 +1522,10 @@
           </tr>
         </thead>
         <tbody>
-          ${state.auctions
+          ${
+            visibleAuctions.length === 0
+              ? `<tr><td colspan="7"><div class="empty-state"><p>No matching lots in Admin Panel.</p></div></td></tr>`
+              : visibleAuctions
             .map((a) => {
               const rem = Math.max(0, a.endTime - Date.now());
               return `
@@ -1812,6 +1893,29 @@
     showToast("CSV report exported successfully.", "success");
   }
 
+  function exportJSON() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      summary: {
+        totalAuctions: state.auctions.length,
+        totalBids: state.bids.length,
+        registeredBidders: state.bidders.length
+      },
+      auctions: state.auctions,
+      bids: state.bids
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `liveauction-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("JSON backup exported successfully.", "success");
+  }
+
   // Live 1-second Timer Tick
   function tickTimers() {
     let changed = false;
@@ -1959,14 +2063,32 @@
         return;
       }
 
+      const watchlistBtn = e.target.closest("[data-toggle-watchlist]");
+      if (watchlistBtn) {
+        const id = Number(watchlistBtn.dataset.toggleWatchlist);
+        const idx = state.watchlist.indexOf(id);
+        if (idx >= 0) {
+          state.watchlist.splice(idx, 1);
+          showToast("Removed from Watchlist.", "info");
+        } else {
+          state.watchlist.push(id);
+          showToast("Saved to Watchlist.", "success");
+        }
+        saveJSON(STORAGE_KEYS.WATCHLIST, state.watchlist);
+        renderActivePage();
+        return;
+      }
+
       const startBtn = e.target.closest("[data-admin-start]");
       if (startBtn) {
         const auction = state.auctions.find((a) => a.id === Number(startBtn.dataset.adminStart));
         if (auction) {
           auction.status = "active";
+          auction.winner = null;
           if (auction.endTime <= Date.now()) {
             auction.endTime = Date.now() + 15 * 60 * 1000;
           }
+          syncBidStatusesForAuction(auction);
           addNotification("system", `Admin started auction "${auction.title}".`);
           persistAll();
           renderAll();
@@ -2047,6 +2169,10 @@
       if (confirmDel) {
         const id = Number(confirmDel.dataset.deleteId);
         state.auctions = state.auctions.filter((a) => a.id !== id);
+        state.watchlist = state.watchlist.filter((wid) => wid !== id);
+        if (state.filters.chatRoom === `auction-${id}`) {
+          state.filters.chatRoom = "general";
+        }
         persistAll();
         closeModal();
         renderAll();
@@ -2095,6 +2221,21 @@
     document.getElementById("auctionStatusFilter")?.addEventListener("change", (e) => {
       state.filters.auctionStatus = e.target.value;
       renderLiveAuctions();
+    });
+    document.getElementById("auctionSort")?.addEventListener("change", (e) => {
+      state.filters.auctionSort = e.target.value;
+      renderLiveAuctions();
+    });
+    document.getElementById("watchlistOnlyBtn")?.addEventListener("click", (e) => {
+      state.filters.watchlistOnly = !state.filters.watchlistOnly;
+      const btn = e.currentTarget;
+      btn.classList.toggle("active", state.filters.watchlistOnly);
+      btn.setAttribute("aria-pressed", String(state.filters.watchlistOnly));
+      renderLiveAuctions();
+    });
+    document.getElementById("adminSearch")?.addEventListener("input", (e) => {
+      state.filters.adminSearch = e.target.value;
+      renderAdmin();
     });
 
     // Schedule Filters
@@ -2190,8 +2331,11 @@
     // Quick Login Form (#register-bidder)
     document.getElementById("loginForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (handleBidderLogin(document.getElementById("loginEmail").value)) {
+      const emailEl = document.getElementById("loginEmail");
+      if (handleBidderLogin(emailEl.value)) {
         e.target.reset();
+      } else {
+        emailEl.focus();
       }
     });
 
@@ -2587,14 +2731,16 @@
       state.notifications = createSeedNotifications();
       state.chatMessages = createSeedChat();
       state.aiMessages = createSeedAiChat();
+      state.watchlist = [];
       persistAll();
       renderAll();
       renderAiChat();
       showToast("Demo auction data restored.", "info");
     });
 
-    // CSV Export
+    // CSV & JSON Export
     document.getElementById("exportCsvBtn")?.addEventListener("click", exportCSV);
+    document.getElementById("exportJsonBtn")?.addEventListener("click", exportJSON);
 
     // Modal Close
     document.getElementById("modalCloseBtn")?.addEventListener("click", closeModal);

@@ -209,6 +209,7 @@ textarea {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.5);
+  -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   z-index: 150;
 }
@@ -809,6 +810,7 @@ label {
 .auction-media {
   position: relative;
   aspect-ratio: 16 / 10;
+  min-height: 170px;
   width: 100%;
   background: var(--surface-alt);
   overflow: hidden;
@@ -837,6 +839,29 @@ label {
   position: absolute;
   top: 12px;
   right: 12px;
+}
+
+.watchlist-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.watchlist-btn:hover,
+.watchlist-btn.saved {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
 }
 
 .auction-body {
@@ -1471,6 +1496,7 @@ tbody tr:hover {
 
 .app-modal::backdrop {
   background: rgba(15, 23, 42, 0.58);
+  -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
 
