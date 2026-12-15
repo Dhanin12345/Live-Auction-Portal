@@ -1,0 +1,9 @@
+{
+  "name": "live-auction-portal",
+  "version": "1.0.0",
+  "description": "LiveAuction - Online Bidding & Live Auction Portal (WD-AUC-004)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}

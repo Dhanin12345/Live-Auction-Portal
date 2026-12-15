@@ -48,11 +48,12 @@ Live Auction Portal/
 ## Running Locally
 
 1. Open the project folder in VS Code.
-2. Launch `index.html` with **Live Server** or serve the folder locally:
+2. Launch `index.html` with **Live Server**, or start the built-in zero-dependency local server (recommended — avoids `npx serve` update/clipboard errors):
    ```powershell
-   npx serve .
+   npm start
    ```
-3. Open the served URL in your browser (or deploy directly as a static site to Netlify / GitHub Pages).
+   *(Or run `node server.js` directly, or `npx serve . --no-clipboard`.)*
+3. Open `http://127.0.0.1:4173` in your browser (or deploy directly as a static site to Netlify / GitHub Pages).
 
 ## Limitations (Frontend-Only Simulation)
 
